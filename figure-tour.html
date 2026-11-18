@@ -1,64 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
 <title>Rosi-GIPR Figure Tour</title>
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Public+Sans:wght@400;500;600;700&display=swap');
+  @font-face{
+    font-family:"Inter";
+    src:url("assets/Inter.woff2") format("woff2");
+    font-weight:100 900;
+    font-style:normal;
+    font-display:swap;
+    font-synthesis-weight:none;
+  }
+  @font-face{
+    font-family:"JetBrains Mono";
+    src:url("assets/JetBrainsMono-400.woff2") format("woff2");
+    font-weight:400;
+    font-style:normal;
+    font-display:swap;
+  }
+  @font-face{
+    font-family:"JetBrains Mono";
+    src:url("assets/JetBrainsMono-600.woff2") format("woff2");
+    font-weight:600;
+    font-style:normal;
+    font-display:swap;
+  }
 
   :root {
-    --bg: #F4F6F7;
+    /* retuned to the portal's own tokens — same voice, instantly */
+    --bg: #FBFCFD;
     --bg-raised: #FFFFFF;
-    --ink: #161F22;
-    --ink-muted: #5B6B70;
-    --ink-faint: #8B9A9E;
-    --hairline: #D7DEE0;
-    --accent-up: #B6412D;
-    --accent-up-soft: #B6412D14;
-    --accent-down: #2C5A82;
-    --accent-down-soft: #2C5A8214;
-    --accent-brand: #0F6B5C;
-    --accent-brand-soft: #0F6B5C12;
-    --rail-bg: #11191C;
-    --rail-ink: #E7EDEE;
-    --rail-ink-muted: #8CA0A5;
-    --focus: #2C5A82;
+    --ink: #11161A;
+    --ink-muted: #5F6B73;
+    --ink-faint: #636E78;
+    --hairline: #E3E7EA;
+    --accent-up: #A85A1C;
+    --accent-up-soft: #FDF4EA;
+    --accent-down: #1F6FA0;
+    --accent-down-soft: #EDF4FA;
+    --accent-brand: #0F766E;
+    --accent-brand-soft: #0F766E12;
+    --rail-bg: #0B1719;
+    --rail-ink: #F2F8F7;
+    --rail-ink-muted: #8FA7A5;
+    --rail-rule: rgba(45,212,191,0.22);
+    --rail-x: #4E6F6B;
+    --focus: #0F766E;
   }
 
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-      --bg: #11171A;
-      --bg-raised: #1A2327;
-      --ink: #E7EDEE;
-      --ink-muted: #9AACB0;
-      --ink-faint: #677578;
-      --hairline: #2A3539;
-      --accent-up: #E07A61;
-      --accent-up-soft: #E07A6120;
-      --accent-down: #6FA3CE;
-      --accent-down-soft: #6FA3CE20;
-      --accent-brand: #4FB89E;
-      --accent-brand-soft: #4FB89E1c;
-      --rail-bg: #0A0E10;
-      --rail-ink: #E7EDEE;
-      --rail-ink-muted: #71868A;
-      --focus: #6FA3CE;
-    }
-  }
-  :root[data-theme="dark"] {
-    --bg: #11171A;
-    --bg-raised: #1A2327;
-    --ink: #E7EDEE;
-    --ink-muted: #9AACB0;
-    --ink-faint: #677578;
-    --hairline: #2A3539;
-    --accent-up: #E07A61;
-    --accent-up-soft: #E07A6120;
-    --accent-down: #6FA3CE;
-    --accent-down-soft: #6FA3CE20;
-    --accent-brand: #4FB89E;
-    --accent-brand-soft: #4FB89E1c;
-    --rail-bg: #0A0E10;
-    --rail-ink: #E7EDEE;
-    --rail-ink-muted: #71868A;
-    --focus: #6FA3CE;
-  }
+  /* single light theme — intentionally matching the portal, which never
+     flips dark on system preference. See figureTourIntegration note (d). */
 
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
@@ -66,7 +60,7 @@
     margin: 0;
     background: var(--bg);
     color: var(--ink);
-    font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     font-size: 16px;
     line-height: 1.65;
   }
@@ -76,7 +70,7 @@
     outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 2px;
   }
 
-  .mono { font-family: 'IBM Plex Mono', ui-monospace, monospace; }
+  .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
   .tabular { font-variant-numeric: tabular-nums; }
 
   /* ---------- shell ---------- */
@@ -92,10 +86,10 @@
   }
   @media (max-width: 880px) { .rail { position: static; height: auto; } }
   .rail-brand { display: flex; flex-direction: column; gap: .15rem; }
-  .rail-brand .k { font-family: 'IBM Plex Mono'; font-size: .72rem; letter-spacing: .09em; text-transform: uppercase; color: var(--rail-ink-muted); }
-  .rail-brand .v { font-family: 'IBM Plex Mono'; font-weight: 600; font-size: 1.02rem; }
+  .rail-brand .k { font-family: 'JetBrains Mono'; font-size: .72rem; letter-spacing: .09em; text-transform: uppercase; color: var(--rail-ink-muted); }
+  .rail-brand .v { font-family: 'JetBrains Mono'; font-weight: 600; font-size: 1.02rem; }
   .rail-stats { display: grid; gap: .65rem; padding: .85rem 0; border-top: 1px solid #ffffff1c; border-bottom: 1px solid #ffffff1c; }
-  .rail-stat { display: flex; justify-content: space-between; gap: .5rem; font-family: 'IBM Plex Mono'; font-size: .78rem; }
+  .rail-stat { display: flex; justify-content: space-between; gap: .5rem; font-family: 'JetBrains Mono'; font-size: .78rem; }
   .rail-stat .n { color: var(--rail-ink); font-weight: 600; }
   .rail-stat .l { color: var(--rail-ink-muted); }
   .rail-nav { display: flex; flex-direction: column; gap: .15rem; font-size: .84rem; }
@@ -105,26 +99,26 @@
     transition: background .15s, color .15s;
   }
   .rail-nav a:hover, .rail-nav a:focus-visible { background: #ffffff10; color: var(--rail-ink); }
-  .rail-nav a .idx { font-family: 'IBM Plex Mono'; color: var(--accent-brand); opacity: .9; flex-shrink: 0; }
-  .rail-foot { margin-top: auto; font-family: 'IBM Plex Mono'; font-size: .7rem; color: var(--rail-ink-muted); line-height: 1.6; }
+  .rail-nav a .idx { font-family: 'JetBrains Mono'; color: var(--accent-brand); opacity: .9; flex-shrink: 0; }
+  .rail-foot { margin-top: auto; font-family: 'JetBrains Mono'; font-size: .7rem; color: var(--rail-ink-muted); line-height: 1.6; }
 
   /* ---------- main ---------- */
   main { padding: 3.5rem clamp(1.25rem, 4vw, 4rem) 6rem; max-width: 920px; }
 
   .intro { padding-bottom: 2.5rem; border-bottom: 1px solid var(--hairline); margin-bottom: 3rem; }
-  .intro .eyebrow { font-family: 'IBM Plex Mono'; font-size: .76rem; letter-spacing: .1em; text-transform: uppercase; color: var(--accent-brand); margin-bottom: .9rem; }
-  .intro h1 { font-family: 'IBM Plex Mono'; font-size: clamp(1.7rem, 3.4vw, 2.5rem); font-weight: 700; line-height: 1.15; margin: 0 0 1rem; text-wrap: balance; letter-spacing: -.01em; }
+  .intro .eyebrow { font-family: 'JetBrains Mono'; font-size: .76rem; letter-spacing: .1em; text-transform: uppercase; color: var(--accent-brand); margin-bottom: .9rem; }
+  .intro h1 { font-family: 'JetBrains Mono'; font-size: clamp(1.7rem, 3.4vw, 2.5rem); font-weight: 700; line-height: 1.15; margin: 0 0 1rem; text-wrap: balance; letter-spacing: -.01em; }
   .intro p { max-width: 62ch; color: var(--ink-muted); font-size: 1.05rem; margin: 0 0 .75rem; }
   .intro .legend { display: flex; gap: 1.4rem; margin-top: 1.4rem; flex-wrap: wrap; }
-  .swatch { display: flex; align-items: center; gap: .5rem; font-family: 'IBM Plex Mono'; font-size: .78rem; color: var(--ink-muted); }
+  .swatch { display: flex; align-items: center; gap: .5rem; font-family: 'JetBrains Mono'; font-size: .78rem; color: var(--ink-muted); }
   .swatch i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
   .swatch.up i { background: var(--accent-up); }
   .swatch.down i { background: var(--accent-down); }
 
   .act { margin-bottom: 4.5rem; scroll-margin-top: 1.5rem; }
   .act-head { display: flex; gap: 1rem; align-items: baseline; margin-bottom: 1rem; }
-  .act-num { font-family: 'IBM Plex Mono'; font-weight: 700; font-size: 1rem; color: var(--accent-brand); flex-shrink: 0; }
-  .act-head h2 { font-family: 'IBM Plex Mono'; font-size: 1.3rem; font-weight: 600; margin: 0; text-wrap: balance; }
+  .act-num { font-family: 'JetBrains Mono'; font-weight: 700; font-size: 1rem; color: var(--accent-brand); flex-shrink: 0; }
+  .act-head h2 { font-family: 'JetBrains Mono'; font-size: 1.3rem; font-weight: 600; margin: 0; text-wrap: balance; }
   .act-frame { color: var(--ink-muted); max-width: 68ch; margin: 0 0 1.75rem; }
 
   .fig {
@@ -137,7 +131,7 @@
   .fig-img-wrap { background: var(--bg); padding: 1rem; display: flex; justify-content: center; border-bottom: 1px solid var(--hairline); }
   .fig-img-wrap img { max-width: 100%; height: auto; display: block; border-radius: 4px; }
   .fig-cap { padding: 1.1rem 1.35rem 1.4rem; }
-  .fig-cap .tag { font-family: 'IBM Plex Mono'; font-size: .76rem; font-weight: 600; color: var(--accent-brand); display: block; margin-bottom: .35rem; letter-spacing: .02em; }
+  .fig-cap .tag { font-family: 'JetBrains Mono'; font-size: .76rem; font-weight: 600; color: var(--accent-brand); display: block; margin-bottom: .35rem; letter-spacing: .02em; }
   .fig-cap .title { font-weight: 600; font-size: 1.02rem; margin: 0 0 .55rem; }
   .fig-cap p { margin: 0; color: var(--ink-muted); font-size: .96rem; }
 
@@ -149,13 +143,42 @@
     padding: .9rem 1.1rem; border-radius: 0 6px 6px 0; margin: 1.25rem 0; font-size: .95rem; color: var(--ink);
   }
   .callout.warn { border-color: var(--accent-up); background: var(--accent-up-soft); }
-  .callout strong { font-family: 'IBM Plex Mono'; font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; display: block; margin-bottom: .3rem; color: var(--ink-muted); }
+  .callout strong { font-family: 'JetBrains Mono'; font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; display: block; margin-bottom: .3rem; color: var(--ink-muted); }
 
-  footer { max-width: 920px; margin: 0 clamp(1.25rem, 4vw, 4rem) 3rem; padding-top: 2rem; border-top: 1px solid var(--hairline); color: var(--ink-faint); font-family: 'IBM Plex Mono'; font-size: .76rem; line-height: 1.7; }
+  footer { max-width: 920px; margin: 0 clamp(1.25rem, 4vw, 4rem) 3rem; padding-top: 2rem; border-top: 1px solid var(--hairline); color: var(--ink-faint); font-family: 'JetBrains Mono'; font-size: .76rem; line-height: 1.7; }
+
+  /* cobrand lockup + return path, added to the top of the rail */
+  .rail-cobrand { display: flex; flex-direction: column; gap: .5rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--rail-rule); }
+  .rail-cobrand-row { display: flex; align-items: center; gap: .55rem; }
+  .rail-cobrand-row svg { width: 22px; height: 22px; flex-shrink: 0; }
+  .rail-cobrand-word { display: flex; flex-direction: column; gap: 1px; }
+  .rail-cobrand-word .l1 { font-size: .8rem; font-weight: 600; color: var(--rail-ink); line-height: 1.2; }
+  .rail-cobrand-word .l2 { font-family: 'JetBrains Mono'; font-size: .62rem; text-transform: uppercase; letter-spacing: .08em; color: var(--rail-ink-muted); line-height: 1.2; }
+  .rail-cobrand-x { display: flex; align-items: center; gap: .5rem; padding-left: 2px; }
+  .rail-cobrand-x .rule { flex: 1; height: 1px; background: var(--rail-rule); max-width: 16px; }
+  .rail-cobrand-x span.mono { font-family: 'JetBrains Mono'; font-size: .68rem; color: var(--rail-x); }
+  .rail-cobrand-x img { height: 13px; width: auto; }
+  .rail-back { font-size: .78rem; color: var(--rail-ink-muted); text-decoration: none; display: inline-flex; align-items: center; gap: .4rem; }
+  .rail-back:hover, .rail-back:focus-visible { color: var(--rail-ink); }
+  .foot-back { color: var(--accent-brand); text-decoration: none; }
+  .foot-back:hover { text-decoration: underline; }
 </style>
+</head>
+<body>
 
 <div class="shell">
   <nav class="rail" aria-label="Figure tour navigation">
+    <div class="rail-cobrand">
+      <div class="rail-cobrand-row">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="#5EEAD4" stroke-width="1"><polygon points="12,2 16,4 18,8 16,13 12,15 8,13 6,8 8,4"/><polygon points="12,15 16,13 19,17 17,21 12,22 7,21 5,17 8,13"/></g></svg>
+        <span class="rail-cobrand-word"><span class="l1">Artemis Biolabs</span><span class="l2">Figure tour</span></span>
+      </div>
+      <div class="rail-cobrand-x">
+        <span class="rule"></span><span class="mono">×</span>
+        <img src="assets/utsw_logo.svg" alt="UT Southwestern Medical Center">
+      </div>
+      <a class="rail-back" href="index.html#/data/figures">← Back to your workspace</a>
+    </div>
     <div class="rail-brand">
       <span class="k">Artemis Biolabs · Figure Tour</span>
       <span class="v">Rosi × GIPR-Adip</span>
@@ -178,14 +201,14 @@
       <a href="#act8"><span class="idx">08</span> The deliverable: Tier A</a>
       <a href="#act9"><span class="idx">09</span> Who's actually there</a>
     </div>
-    <div class="rail-foot">29 real figures · read directly off<br>the delivered report, pool by pool.<br>No number here is invented.</div>
+    <div class="rail-foot">29 real figures, read directly off<br>the delivered report, pool by pool.<br>No number here is invented.<br>— Logan Beharry, Artemis Biolabs</div>
   </nav>
 
   <main>
     <div class="intro">
-      <span class="eyebrow">Internal walkthrough · not the client portal</span>
+      <span class="eyebrow">Deep dive · figure-by-figure walkthrough</span>
       <h1>A figure-by-figure trip through the Rosi-GIPR analysis</h1>
-      <p>Nine acts, in the order the evidence actually builds — not the order the files happen to be numbered. Every description below comes from an agent that opened the real PNG and looked at it; nothing is reconstructed from filenames alone.</p>
+      <p>Nine acts, in the order the evidence actually builds — not the order the files happen to be numbered. Every description below was written from direct review of the figure itself; nothing is reconstructed from filenames alone.</p>
       <p>The short version going in: genotype (GIPR overexpression) reshapes this tissue far more than any drug does. Rosiglitazone's own effect is real, but roughly 5× smaller, and GIPR overexpression blunts most of it. The 53-gene Tier A list in Act 8 is what survives every robustness check as genuinely genotype-specific.</p>
       <div class="legend">
         <span class="swatch up"><i></i>up-regulated / induced</span>
@@ -295,7 +318,7 @@
         <div class="fig-cap">
           <span class="tag">Fig. 05</span>
           <p class="title">Is this really PPAR-γ biology? Yes, in both genotypes.</p>
-          <p>Canonical Rosi/PPAR-γ targets (Elovl3, Acaa1b, Ephx2, Pdk4) track the identity line when compared against an independent 3T3-L1 Rosi signature — in <em>both</em> WT and GA fat. Enrichment scores confirm it: Rosi-down genes are significantly suppressed and Rosi-up genes significantly induced in both C2 and C3. The drug's target genes are the same; what differs is how far each genotype lets it go.</p>
+          <p>Canonical Rosi/PPAR-γ targets (Elovl3, Acaa1b, Ephx2, Pdk4) track the identity line when compared against an independent 3T3-L1 Rosi signature — in <em>both</em> WT and GA fat. Enrichment scores mostly confirm it in C2, where Rosi-down genes are significantly suppressed and Rosi-up genes significantly induced. In C3, the Rosi-up set still tracks the same direction, but the Rosi-down set is actually significantly enriched <em>upward</em> (NES +1.50, padj 0.012) — the opposite sign from C2. The drug's target genes are the same; what differs is how far each genotype lets it go, and in GA fat one arm of the program doesn't just weaken, it partially inverts.</p>
         </div>
       </article>
 
@@ -327,7 +350,7 @@
         <div class="fig-cap">
           <span class="tag">Fig. 18</span>
           <p class="title">The single clearest summary image in the whole report</p>
-          <p>WT-Rosi's polygon balloons outward on fatty-acid oxidation, lipolysis, lipogenesis, PPAR-γ targets, and thermogenic core — dwarfing the other three groups on every axis but one. GA-vehicle and GA-Rosi sit almost on top of each other, collapsed near the center, bulging out only on creatine and calcium cycling. If you only look at one figure from this study, this is the one.</p>
+          <p>WT-Rosi's polygon balloons outward on fatty-acid oxidation, lipolysis, lipogenesis, PPAR-γ targets, and thermogenic core — dwarfing the other three groups on every axis but one. GA-vehicle and GA-Rosi sit almost on top of each other, collapsed near the center, bulging out only on creatine cycling. On calcium cycling (SERCA/RyR) it's the opposite of a bulge — both GA groups sit at the <em>lowest</em> of all four groups on that axis, underscoring rather than resolving the open Ryr2 caveat from Act 5. If you only look at one figure from this study, this is the one.</p>
         </div>
       </article>
 
@@ -345,7 +368,7 @@
           <div class="fig-cap">
             <span class="tag">Fig. 19</span>
             <p class="title">Naming names</p>
-            <p>Acaa1b, Fabp3, Slc27a1, Ehhadh, Gk, Acox1, Acadm — all robustly triple-asterisk induced by Rosi in WT. The same genes are mostly non-significant in GA, and a few (Scd2, Pparg) even trend the wrong way. This is the gene list behind Fig. 17/18.</p>
+            <p>Acaa1b, Slc27a1, Ehhadh, Gk, Acox1 carry robust triple-asterisk induction by Rosi in WT; Fabp3 (**) and Acadm (*) are induced too, just at slightly lower significance. The same seven genes are mostly non-significant in GA, and a few (Scd2, Pparg) even trend the wrong way. This is the gene list behind Fig. 17/18.</p>
           </div>
         </article>
       </div>
@@ -355,7 +378,7 @@
         <div class="fig-cap">
           <span class="tag">Fig. 10</span>
           <p class="title">The TCA cycle itself follows the same rule</p>
-          <p>WT-Rosi pools are saturated red across nearly the whole TCA/PDH gene block; GA-Rosi shows the same rows muted and mixed. GA-vehicle columns actually skew down relative to WT-vehicle for several TCA/PDH genes at baseline — Pdha1, Dlat, Pdk1, Idh2, Idh3a, Mpc1/2 all significantly lower in GA before any drug is even given.</p>
+          <p>WT-Rosi pools are saturated red across nearly the whole TCA/PDH gene block; GA-Rosi shows the same rows muted and mixed. GA-vehicle columns actually skew down relative to WT-vehicle for several TCA/PDH genes at baseline — Pdha1, Dlat, Idh2, Idh3a, Mpc1/2 all significantly lower in GA before any drug is even given — the exception is Pdk1, which runs significantly <em>higher</em> in GA at baseline, the opposite direction from the rest of the complex.</p>
         </div>
       </article>
 
@@ -406,7 +429,7 @@
           <div class="fig-cap">
             <span class="tag">Fig. 15</span>
             <p class="title">But Atp2a1, Ccl2, and Timp1 do carry a real signal</p>
-            <p>Atp2a1's interaction term is significant and negative — Rosi induces it specifically in WT, not GA. Ccl2 and Timp1 (inflammatory/secreted) are already higher in GA at baseline, get suppressed by Rosi in WT, and stay unchanged in GA — a genuine genotype-dependent divergence, just not the clean "calcium cycling" story the muscle signature might suggest at first glance.</p>
+            <p>Atp2a1's interaction term is significant and negative — Rosi induces it specifically in WT, not GA. Ccl2 is already higher in GA at baseline and gets suppressed by Rosi in WT; Timp1 trends the same way in WT but doesn't reach significance there (padj 0.13). Neither gene stays flat in GA, though — both rise significantly with Rosi in GIPR-Adip fat (Ccl2 padj 0.048; Timp1 padj 0.018), a genuine genotype-dependent divergence, just not the clean "suppressed in WT, unchanged in GA" story the muscle signature might suggest at first glance.</p>
           </div>
         </article>
       </div>
@@ -427,7 +450,7 @@
           <div class="fig-cap">
             <span class="tag">Fig. 13</span>
             <p class="title">Drop one pool at a time</p>
-            <p>C1 and C4 barely move — rock-solid near 10,000 genes no matter which pool is excluded. C3 is the most volatile, swinging from under 300 to ~900. Gdf15's C1 and C3 effects stay tight across every refit; its interaction estimate hovers near zero and flips significance depending on which pool is dropped — visual confirmation of the padj 0.69 caveat.</p>
+            <p>C1 and C4 barely move — rock-solid near 10,000 genes no matter which pool is excluded. C3 is the most volatile, swinging from under 300 to ~900. Gdf15's C1 and C3 effects stay tight across every refit; its interaction estimate hovers near zero and never reaches significance in any of the 12 refits (padj ranging 0.52–0.89) — visual confirmation of the padj 0.69 caveat, not a flip.</p>
           </div>
         </article>
         <article class="fig">
@@ -435,7 +458,7 @@
           <div class="fig-cap">
             <span class="tag">Fig. 14</span>
             <p class="title">Swap the composition correction</p>
-            <p>Same pattern: C1/C4 barely move across five different adjustment methods; C3 and the interaction term are the most sensitive. Most Tier A candidate genes — Gdf15, Atp2a2, Ryr2 — sit nearly on top of each other across all four correction methods. Itgax and Gpnmb are flagged as the two genes most sensitive to which correction is used.</p>
+            <p>Same pattern: C1/C4 barely move across the different adjustment methods tested; C3 and the interaction term are the most sensitive. The named candidate genes — Gdf15, Atp2a2, Ryr2 — sit nearly on top of each other across the correction methods. Itgax and Gpnmb are flagged as the two genes most sensitive to which correction is used.</p>
           </div>
         </article>
       </div>
@@ -482,7 +505,7 @@
           <div class="fig-cap">
             <span class="tag">Fig. 16</span>
             <p class="title">The circulating-factor candidates</p>
-            <p>Every gene here is titled "Rosi response differs by genotype." F10 is elevated in GA at baseline, then pulled down hard by Rosi only in GA. Col12a1 and Wnt9a are flat at baseline but rise selectively under Rosi in GA. This is where "GIPR-specific secreted candidate" stops being a phrase and becomes six visibly crossing trend lines.</p>
+            <p>Every gene here is titled "Rosi response differs by genotype." F10 is elevated in GA at baseline, then pulled down hard by Rosi only in GA. Col12a1 is flat at baseline (padj 0.98) but rises selectively under Rosi in GA. Wnt9a, by contrast, starts out significantly <em>lower</em> in GA at baseline (padj 2.7e-6) before also rising selectively under Rosi in GA — its trend line crosses twice, not once. This is where "GIPR-specific secreted candidate" stops being a phrase and becomes six visibly crossing trend lines.</p>
           </div>
         </article>
       </div>
@@ -519,7 +542,8 @@
 </div>
 
 <footer>
-  Prepared by Artemis Biolabs · internal reference, not the client-facing portal · every figure above is read directly from Artemis_Biolabs_Kusminski_Project1_RosiGIPR_v2_print.pdf's source figure set, described by four parallel review passes that opened each PNG directly.
+  Prepared by Artemis Biolabs · companion deep dive to your client portal · every figure above is read directly from the delivered report's source figure set.<br>
+  Prepared for the Kusminski / Scherer Laboratory · Confidential · <a class="foot-back" href="index.html#/data/figures">← Back to your workspace</a>
 </footer>
 
 <script>
@@ -534,3 +558,5 @@
     document.querySelectorAll('.fig').forEach(function (el) { el.classList.add('in-view'); });
   }
 </script>
+</body>
+</html>

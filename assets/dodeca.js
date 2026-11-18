@@ -163,6 +163,11 @@
     var destroyed = false;
     var staticDrawn = false;
 
+    // round 4: unlock-sequence attention hooks (holdBreath / release)
+    var holdMulCur = 1, holdMulTarget = 1;
+    var breathing = false;
+    var flashStart = 0, flashing = false, flashQuiet = false, flashUntil = 0;
+
     function resize(){
       var rect = canvas.getBoundingClientRect();
       dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -246,6 +251,15 @@
       return "rgba(" + base[0] + "," + base[1] + "," + base[2] + "," + alpha.toFixed(3) + ")";
     }
 
+    // teal-glow(94,234,212) flash alpha for vertex idx at time `now`, during
+    // the unlock-success ripple — 15ms stagger, ~300ms total, index order.
+    function flashAlphaFor(idx, now){
+      if (!flashing) return 0;
+      var t = now - (flashStart + idx*15);
+      if (t < 0 || t > 260) return 0;
+      return Math.sin(Math.PI * clamp(t/260, 0, 1));
+    }
+
     function draw(now){
       ctx.clearRect(0,0,cw,ch);
       var spinCfg = MODE_SPIN[mode] || MODE_SPIN.glyph;
@@ -291,9 +305,16 @@
         var p1 = proj[e[0]], p2 = proj[e[1]];
         var nearZ = clamp(((p1.z+p2.z)/2 + 1)/2, 0, 1);
         var hot = hotEdgeSet[ei];
+        var edgeFlash = 0;
+        if (flashing && !flashQuiet){
+          edgeFlash = Math.max(flashAlphaFor(e[0], now), flashAlphaFor(e[1], now));
+        }
         ctx.beginPath();
         ctx.moveTo(p1.x,p1.y); ctx.lineTo(p2.x,p2.y);
-        if (hot){
+        if (edgeFlash > 0.02){
+          ctx.strokeStyle = "rgba(45,212,191," + (0.35 + 0.6*edgeFlash).toFixed(3) + ")";
+          ctx.lineWidth = 1.4;
+        } else if (hot){
           ctx.strokeStyle = "rgba(17,94,89,0.92)";
           ctx.lineWidth = 1.8;
         } else if (dark){
@@ -334,7 +355,7 @@
           var p = proj[idx];
           var near = clamp((p.z+1)/2, 0, 1);
           var hot = idx === hoverNode;
-          var baseR = 2.2 + 2.6*near + 1.8*(Math.abs(d.log2FC||0)/maxAbsFC);
+          var baseR = (2.2 + 2.6*near + 1.8*(Math.abs(d.log2FC||0)/maxAbsFC)) * (breathing ? 0.85 : 1);
           // entrance flash-in
           var appearAt = entranceStart + idx*30;
           var ef = clamp((tNow - appearAt)/entranceDur, 0, 1);
@@ -349,9 +370,12 @@
           }
           var r = baseR * scaleMul + (hot ? 4*clamp((tNow-(hotSince||0))/120,0,1) : 0);
           if (r <= 0) return;
+          var fAlpha = (flashing && !flashQuiet) ? flashAlphaFor(idx, tNow) : 0;
           ctx.beginPath();
           ctx.arc(p.x,p.y,r,0,Math.PI*2);
-          ctx.fillStyle = nodeColor(d.log2FC, d.secreted, near, hot);
+          ctx.fillStyle = fAlpha > 0.02
+            ? "rgba(94,234,212," + (0.55 + 0.45*fAlpha).toFixed(3) + ")"
+            : nodeColor(d.log2FC, d.secreted, near, hot);
           ctx.fill();
           if (d.secreted){
             ctx.beginPath();
@@ -406,13 +430,16 @@
       spinMulCur += (spinMulTarget - spinMulCur) * 0.08;
       prox += (proxTarget - prox) * 0.06;
 
+      holdMulCur += (holdMulTarget - holdMulCur) * 0.1;
+      if (flashing && now > flashUntil) flashing = false;
+
       tiltXTarget = reactiveRoot ? (pointerLocal ? clamp((pointerLocal.y/ch - 0.5)*2, -1, 1) * (0.09 + 0.17*prox) : 0) : 0;
       tiltYTarget = reactiveRoot ? (pointerLocal ? clamp((pointerLocal.x/cw - 0.5)*2, -1, 1) * (0.09 + 0.17*prox) : 0) : 0;
       tiltX += (tiltXTarget - tiltX) * 0.06;
       tiltY += (tiltYTarget - tiltY) * 0.06;
 
       var spinCfg = MODE_SPIN[mode] || MODE_SPIN.glyph;
-      var mul = spinMulCur;
+      var mul = spinMulCur * holdMulCur;
       angleX += spinCfg.rx * dt * mul;
       angleY += spinCfg.ry * dt * mul;
 
@@ -433,9 +460,10 @@
       hitTest();
       draw(now);
 
-      // tooltip positioning for hero
+      // tooltip positioning for hero (suppressed while holding breath for
+      // the unlock prompt — the mark is paying attention, not inviting hover)
       if (mode === "hero" && tipEl){
-        if (hoverNode >= 0 && nodeData){
+        if (!breathing && hoverNode >= 0 && nodeData){
           var d = nodeData[hoverNode];
           var size = Math.min(cw,ch), scalePx = size*0.40;
           var rv = rotPoint(GEO.verts[hoverNode], angleX+tiltX, angleY+tiltY);
@@ -455,6 +483,28 @@
 
     function hoverBoost(ms){ boostUntil = performance.now() + (ms||1400); }
     function settle(){ settling = true; settleStart = performance.now(); entranceStart = performance.now(); staticDrawn=false; }
+
+    // round 4 — unlock sequence hooks. Defensive no-ops under reduced motion;
+    // the unlock plate never depends on these for correctness.
+    function holdBreath(){
+      if (reducedMotion) return;
+      holdMulTarget = 0.25;
+      breathing = true;
+    }
+    function release(opts){
+      opts = opts || {};
+      breathing = false;
+      holdMulTarget = 1;
+      if (reducedMotion) return;
+      if (!opts.quiet){
+        flashing = true;
+        flashQuiet = false;
+        flashStart = performance.now();
+        flashUntil = flashStart + 700;
+      } else {
+        flashing = false;
+      }
+    }
     function destroy(){
       destroyed = true;
       window.removeEventListener("resize", resize);
@@ -471,6 +521,8 @@
       tick: tick,
       hoverBoost: hoverBoost,
       settle: settle,
+      holdBreath: holdBreath,
+      release: release,
       destroy: destroy,
       refreshNodeData: refreshNodeData,
       canvas: canvas,

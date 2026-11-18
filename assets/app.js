@@ -403,7 +403,7 @@
       "INT_genotype_x_Rosi":"INT — genotype × Rosi interaction"
     };
     var html = '<table class="gene-table"><thead><tr>' +
-      '<th>Contrast</th><th>Primary (padj&lt;.05)</th><th>Up</th><th>Down</th><th>Muscle-term model</th><th>Comp-adj model</th><th>voom/QW model</th>' +
+      '<th>Contrast</th><th>Primary (padj&lt;.05)</th><th>Up</th><th>Down</th><th>Robust to sensitivity refits</th>' +
       '</tr></thead><tbody>';
     rows.forEach(function(r){
       html += "<tr>" +
@@ -411,9 +411,7 @@
         "<td data-countup-cell=\"" + r.M0_primary_padj05 + "\">" + fmtNum(r.M0_primary_padj05) + "</td>" +
         "<td>" + fmtNum(r.M0_up) + "</td>" +
         "<td>" + fmtNum(r.M0_down) + "</td>" +
-        "<td>" + fmtNum(r.M1_muscleTerm_padj05) + "</td>" +
-        "<td>" + fmtNum(r.M2_compAdj_padj05) + "</td>" +
-        "<td>" + fmtNum(r.M3_voomQW_padj05) + "</td>" +
+        "<td>Per-gene — see Tier A / Top50 tables</td>" +
         "</tr>";
     });
     html += "</tbody></table>";
@@ -997,6 +995,15 @@
     revealMain.observeAll($("#panel-projects"));
     triggerResize();
   }
+  // Navigate to a project from anywhere in the shell (e.g. the sidebar
+  // pipeline card, visible on Data/Scope too) — switches section first.
+  function goToProject(n){
+    if (currentSection !== "projects") switchSection("projects");
+    openProject(n);
+    syncHash();
+  }
+  window.ArtemisGoToProject = goToProject;
+
   function backToProjectsList(){
     currentProjectsView = "list";
     $("#projects-list-view").style.display = "block";
@@ -1130,12 +1137,61 @@
     app.classList.remove("is-active");
     welcome.hidden = false;
     welcome.classList.remove("leaving");
+    welcome.classList.remove("is-dimmed");
     if (!reducedMotion){
       welcome.classList.add("returning");
       setTimeout(function(){ welcome.classList.remove("returning"); }, 240);
     }
     history.replaceState(null, "", window.location.pathname);
     triggerResize();
+  }
+
+  // =========================================================================
+  // ENTER-WORKSPACE BUTTON — plain welcome CTA.
+  // No authentication of any kind: no credentials, no biometrics, no stored
+  // session flag. The button is a single direct click into the workspace.
+  // =========================================================================
+  function wireUnlockPlate(){
+    var plate = $("#unlock-plate");
+    if (!plate) return;
+    plate.addEventListener("click", function(){ enterWorkspace(false); syncHash(); });
+  }
+
+  // =========================================================================
+  // ANALYST POPOVER — topbar chip, every workspace screen
+  // =========================================================================
+  function wireAnalystPopover(){
+    var chip = $("#analyst-chip");
+    var pop = $("#analyst-pop");
+    if (!chip || !pop) return;
+    var open = false;
+    function openPop(){
+      open = true;
+      pop.classList.remove("closing");
+      pop.classList.add("show");
+      chip.setAttribute("aria-expanded","true");
+    }
+    function closePop(returnFocus){
+      if (!open) return;
+      open = false;
+      pop.classList.add("closing");
+      pop.classList.remove("show");
+      chip.setAttribute("aria-expanded","false");
+      setTimeout(function(){ pop.classList.remove("closing"); }, 160);
+      if (returnFocus) chip.focus();
+    }
+    chip.addEventListener("click", function(){ open ? closePop(false) : openPop(); });
+    document.addEventListener("keydown", function(e){
+      if (e.key === "Escape" && open) closePop(true);
+    });
+    document.addEventListener("click", function(e){
+      if (open && !pop.contains(e.target) && e.target !== chip) closePop(false);
+    });
+    pop.addEventListener("focusout", function(e){
+      setTimeout(function(){
+        if (open && !pop.contains(document.activeElement) && document.activeElement !== chip) closePop(false);
+      }, 0);
+    });
   }
 
   // =========================================================================
@@ -1194,6 +1250,7 @@
     $$(".sub-item").forEach(function(btn){
       btn.addEventListener("click", function(){
         var sub = btn.getAttribute("data-sub");
+        if (sub === "figuretour"){ window.open("figure-tour.html", "_blank", "noopener"); return; }
         if (currentSection === "projects"){
           if (sub==="project2") openProject(2);
           else if (sub==="project3") openProject(3);
@@ -1204,8 +1261,14 @@
         syncHash();
       });
     });
+    $$(".project-card, .pc-row[data-open-project]").forEach(function(card){
+      card.addEventListener("click", function(){ goToProject(parseInt(card.getAttribute("data-open-project"),10)); });
+    });
+    // .project-card is an <article role="button">, not a native button — it
+    // needs a manual Enter/Space→click bridge. .pc-row is a real <button>,
+    // which already gets that for free, so it's excluded here to avoid
+    // double-firing the navigation.
     $$(".project-card").forEach(function(card){
-      card.addEventListener("click", function(){ openProject(parseInt(card.getAttribute("data-open-project"),10)); syncHash(); });
       card.addEventListener("keydown", function(e){ if (e.key==="Enter"||e.key===" "){ e.preventDefault(); card.click(); } });
     });
     $$(".subtab[data-p1tab]").forEach(function(btn){
@@ -1215,12 +1278,15 @@
       btn.addEventListener("click", function(){ switchDataTab(btn.getAttribute("data-datatab")); syncHash(); });
     });
 
-    // enter workspace
-    $("#enter-workspace").addEventListener("click", function(){ enterWorkspace(false); syncHash(); });
+    // enter workspace — plain click, no authentication of any kind.
+    wireUnlockPlate();
+    wireAnalystPopover();
     $("#go-to-tables-link").addEventListener("click", function(e){
       e.preventDefault();
-      enterWorkspace(false);
-      setTimeout(function(){ switchDataTab("tables"); selectDataset("tierA"); }, 280);
+      enterWorkspace(true);
+      switchDataTab("tables");
+      selectDataset("tierA");
+      syncHash();
     });
     $("#cobrand-sidebar").addEventListener("click", returnToWelcome);
 

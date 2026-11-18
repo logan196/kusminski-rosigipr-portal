@@ -11,17 +11,23 @@
 <link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
-<a href="#main-content" class="skip-link">Skip to main content</a>
+<a href="#main" class="skip-link">Skip to main content</a>
 <div id="status-announcer" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></div>
 
 <!-- =====================================================================
-     WELCOME LAYER
+     WELCOME LAYER — concierge arrival
      ===================================================================== -->
 <section id="welcome" aria-label="Welcome">
   <div class="welcome-wrap">
     <div class="welcome-grid">
 
-      <div id="cobrand-hero" class="cobrand reveal" style="--i:0">
+      <div class="engagement-bar reveal" style="--i:0">
+        <div class="eng-left"><span class="live-dot" aria-hidden="true"></span> Engagement active</div>
+        <div class="eng-mid mono">PROJECT 1 OF 3 DELIVERED</div>
+        <div class="eng-right mono" id="eng-timestamp">LAST UPDATED 18 NOV 2026 · 11:14 CT</div>
+      </div>
+
+      <div id="cobrand-hero" class="cobrand reveal" style="--i:1">
         <canvas class="cobrand-weave" id="cobrand-hero-weave" aria-hidden="true"></canvas>
         <canvas class="cobrand-mark" id="cobrand-hero-mark" role="img" aria-hidden="true"></canvas>
         <div class="cobrand-word">
@@ -36,15 +42,15 @@
         </div>
       </div>
 
-      <div>
-        <div class="status-chip reveal" style="--i:1"><span class="dot" aria-hidden="true"></span> Private results portal · Not indexed</div>
+      <div class="welcome-main-col">
+        <div class="status-chip reveal" style="--i:2"><span class="dot" aria-hidden="true"></span> Your Artemis Biolabs workspace · Project 1 live</div>
 
-        <h1 class="welcome-h1 reveal" style="--i:2">Welcome, Dr. Kusminski and Dr. Scherer.</h1>
+        <h1 class="welcome-h1 reveal" style="--i:3">Welcome back, Dr. Kusminski and Dr. Scherer.</h1>
 
-        <p class="welcome-project-line reveal" style="--i:3">Project 1 — Rosiglitazone × GIPR-Adip adipose RNA-seq</p>
-        <p class="welcome-paragraph reveal" style="--i:4">Dear Dr. Kusminski and Dr. Scherer — welcome to your private results portal for the Rosiglitazone–GIPR-Adip adipose RNA-seq analysis completed by Artemis Biolabs. Everything here mirrors the delivered written report: the four-group differential-expression results, the genotype x Rosiglitazone interaction layer, the Tier A candidate list, the publication-grade figure set, and the comparison against your published baseline GIPR-Adip dataset. Two further RNA-Seq projects you outlined are listed as well, and will be populated here as soon as the raw data reach us.</p>
+        <p class="welcome-project-line reveal" style="--i:4">Project 1 — Rosiglitazone × GIPR-Adip adipose RNA-seq <span class="status-pill live" style="font-size:11px;vertical-align:1px;">Delivered</span></p>
+        <p class="welcome-paragraph reveal" style="--i:5">This is your live workspace for the Rosiglitazone–GIPR-Adip analysis — the same numbers as the report we delivered, but kept open, queryable, and maintained by us rather than frozen in a PDF. Everything here is the primary DESeq2 ~0 + group model; where the data don't support a story, we say so in plain language rather than burying it. Projects 2 and 3 are already set up and waiting on your raw data — we'll populate them here and email you the moment they land.</p>
 
-        <div id="helix-band-wrap" class="reveal" style="--i:5">
+        <div id="helix-band-wrap" class="reveal" style="--i:6">
           <canvas id="helix-band" role="img" aria-label="Twelve pooled RNA-seq libraries drawn as a base-pair ladder; rung length tracks Gipr transgene expression per pool."></canvas>
           <div class="helix-caption">▸ 12 pooled libraries · 4 groups × 3 pools · rung length = log10 Gipr TPM</div>
         </div>
@@ -75,15 +81,76 @@
           <div class="strip-caption">▸ top 50 up + 50 down · genotype × rosiglitazone interaction · 53 tier A ringed</div>
         </div>
 
-        <div class="cta-row reveal" style="--i:8">
-          <button type="button" id="enter-workspace">Enter workspace <span class="arrow">→</span></button>
-          <a href="#/data/tables/tierA" class="ghost-link" id="go-to-tables-link">Go straight to the gene tables</a>
+        <div class="pipeline-strip reveal" style="--i:7">
+          <div class="pl-rail">
+            <div class="pl-node is-done">
+              <span class="pl-dot">
+                <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 5.2l2.4 2.4 4.6-5.2" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+              <span class="pl-label">Project 1</span>
+              <span class="pl-sub mono">DELIVERED NOV 2026</span>
+            </div>
+            <div class="pl-track-seg pl-rule solid" aria-hidden="true"></div>
+            <div class="pl-node is-pending">
+              <span class="pl-dot"></span>
+              <span class="pl-label">Project 2</span>
+              <span class="pl-sub mono">SCOPED · AWAITING YOUR DATA</span>
+            </div>
+            <div class="pl-track-seg pl-rule dashed" aria-hidden="true"></div>
+            <div class="pl-node is-pending">
+              <span class="pl-dot"></span>
+              <span class="pl-label">Project 3</span>
+              <span class="pl-sub mono">SCOPED · AWAITING YOUR DATA</span>
+            </div>
+          </div>
+          <p class="pl-micro">Scoped with you on 9 November 2026. Send the FASTQs whenever they're ready — turnaround is typically two to three weeks from receipt.</p>
         </div>
 
-        <p class="meta-row reveal" style="--i:9">Prepared by Artemis Biolabs · Delivered November 2026 · Confidential — do not redistribute</p>
+        <div class="unlock-zone reveal" style="--i:8">
+          <button type="button" id="unlock-plate" class="unlock-plate" data-state="plain">
+            <span class="unlock-labels">
+              <span class="unlock-label" id="unlock-label">Enter workspace</span>
+            </span>
+            <span class="unlock-arrow" aria-hidden="true">→</span>
+          </button>
+          <div style="margin-top:14px;">
+            <a href="#/data/tables/tierA" class="ghost-link" id="go-to-tables-link">Skip ahead to the gene tables →</a>
+          </div>
+        </div>
+
+        <div class="personal-note reveal" style="--i:9">
+          <div class="pn-eyebrow">A NOTE FROM YOUR ANALYST</div>
+          <div class="pn-body">
+            <p>Dr. Kusminski, Dr. Scherer — two things I'd flag before you read anything else. The baseline genotype effect here is enormous and completely solid: <span class="mono">10,379</span> genes, reproducing the published GIPR-Adip signature at <span class="mono">r = 0.81</span> where both datasets have power. That result will hold.</p>
+            <p>The GDF15 story is the one I'd ask you to read slowly. The baseline elevation is real and striking (~26-fold, <span class="mono">padj 1.6e-61</span>), but the formal interaction test for a rosiglitazone-specific effect is not significant (<span class="mono">padj 0.69</span>). I've written it up as a hypothesis for serum follow-up rather than a finding, because I'd rather hand you something defensible than something exciting.</p>
+          </div>
+          <div class="pn-sig">
+            <svg viewBox="0 0 86 32" aria-hidden="true">
+              <path pathLength="100" d="M3 24c1-9 4-15 6-15s2 10 4 10 3-13 6-13 1 16 4 16 4-18 8-18 2 20 5 20 4-15 7-15c2 0 1 9 4 9s5-10 8-10 1 13 4 13 5-9 8-9 2 8 5 8 6-6 9-6 2 5 4 5"/>
+            </svg>
+            <div class="pn-sig-cap">Logan Beharry · Artemis Biolabs · 18 November 2026</div>
+          </div>
+        </div>
+
+        <p class="meta-row reveal" style="--i:9">Prepared for the Kusminski / Scherer Laboratory by Logan Beharry, Artemis Biolabs · Maintained workspace, last updated 18 Nov 2026 · Confidential link — please don't forward outside the lab</p>
       </div>
 
       <div class="hero-mark-col">
+        <div class="analyst-card reveal" style="--i:8">
+          <div class="ac-eyebrow">YOUR ANALYST</div>
+          <div class="ac-row">
+            <span class="ac-avatar" aria-hidden="true">LB</span>
+            <span class="ac-id">
+              <span class="ac-name">Logan Beharry</span>
+              <span class="ac-org">Artemis Biolabs</span>
+            </span>
+          </div>
+          <p class="ac-body">I ran this analysis, built every figure, and maintain this workspace. Questions about a specific gene or contrast come straight to me.</p>
+          <div class="ac-foot">
+            <a href="mailto:loganbeharry@gmail.com?subject=Rosi-GIPR%20portal%20—%20question" class="ghost-link">Email Logan</a>
+            <span class="ac-sla mono">REPLIES WITHIN ONE BUSINESS DAY</span>
+          </div>
+        </div>
         <div class="dodeca-wrap" id="hero-dodeca-wrap">
           <canvas id="hero-dodeca" role="img" aria-label="Artemis Biolabs mark — a rotating wireframe dodecahedron whose 20 vertices are the top 20 Tier A candidate genes"></canvas>
           <div class="viz-tip mono" id="dodeca-tip"></div>
@@ -132,11 +199,12 @@
         </div></div>
 
         <button class="nav-tab" id="tab-data" role="tab" aria-selected="false" aria-controls="panel-data" data-section="data">
-          <span>Data</span><span class="count mono">29+</span>
+          <span>Data</span><span class="count mono">29 figs</span>
         </button>
         <div class="sub-items" id="sub-data"><div class="sub-items-inner">
           <button class="sub-item" data-sub="tables">Gene tables</button>
           <button class="sub-item" data-sub="figures">Figure gallery</button>
+          <button class="sub-item" data-sub="figuretour" id="sub-figuretour">Figure tour ↗</button>
         </div></div>
 
         <button class="nav-tab" id="tab-scope" role="tab" aria-selected="false" aria-controls="panel-scope" data-section="scope">
@@ -157,6 +225,20 @@
       <div class="compartment-legend mono" id="compartment-legend">Tier A origin · — / — / — / —</div>
     </div>
 
+    <div class="pipeline-card">
+      <div class="glance-title">▸ Your pipeline</div>
+      <button type="button" class="pc-row is-done" data-open-project="1">
+        <span>Project 1</span><span class="pc-glyph mono">✓</span>
+      </button>
+      <button type="button" class="pc-row is-pending" data-open-project="2">
+        <span>Project 2</span><span class="pc-glyph mono">○</span>
+      </button>
+      <button type="button" class="pc-row is-pending" data-open-project="3">
+        <span>Project 3</span><span class="pc-glyph mono">○</span>
+      </button>
+      <div class="pc-foot">We'll email you when 2 and 3 land.</div>
+    </div>
+
     <div id="helix-rail-wrap">
       <canvas id="helix-rail"></canvas>
       <div class="helix-rail-label">12 libraries</div>
@@ -170,10 +252,35 @@
       </button>
       <div id="breadcrumb" class="mono" aria-live="polite"></div>
       <div class="topbar-right">
+        <div class="live-stamp" title="This workspace is maintained by Artemis Biolabs; Projects 2–3 will be added here.">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span class="ls-text mono">UPDATED 18 NOV 2026</span>
+        </div>
         <div id="cobrand-topbar" class="cobrand" title="Artemis Biolabs × UT Southwestern Medical Center" aria-hidden="true">
           <canvas id="cobrand-topbar-mark"></canvas>
           <span class="x mono">×</span>
           <img class="cobrand-utsw" src="assets/utsw_logo.svg" alt="">
+        </div>
+        <div class="analyst-chip-wrap">
+          <button type="button" id="analyst-chip" aria-label="Your analyst — Logan Beharry, Artemis Biolabs" aria-expanded="false" aria-controls="analyst-pop">LB</button>
+          <div id="analyst-pop" role="dialog" aria-label="Your analyst">
+            <div class="ap-head">
+              <span class="ap-avatar" aria-hidden="true">LB</span>
+              <span>
+                <span class="ap-name" style="display:block;">Logan Beharry</span>
+                <span class="ap-org">Artemis Biolabs · Computational genomics</span>
+              </span>
+            </div>
+            <div class="ap-hr"></div>
+            <div class="ap-row"><span class="ap-label mono">ENGAGEMENT</span><span class="ap-value">Kusminski / Scherer Laboratory, UT Southwestern</span></div>
+            <div class="ap-row"><span class="ap-label mono">STATUS</span><span class="ap-value">Project 1 delivered · Projects 2–3 scoped</span></div>
+            <div class="ap-row" style="margin-bottom:0;"><span class="ap-label mono">THIS WORKSPACE</span><span class="ap-value">Maintained · last updated 18 Nov 2026</span></div>
+            <div class="ap-actions">
+              <a class="ghost-link" href="mailto:loganbeharry@gmail.com?subject=Rosi-GIPR%20portal%20—%20question">Email Logan about a gene or contrast</a>
+              <a class="ghost-link" href="mailto:loganbeharry@gmail.com?subject=Rosi-GIPR%20—%20additional%20analysis%20request">Ask for a re-run or a new contrast</a>
+            </div>
+            <div class="ap-foot">No login, no analytics, no backend. The link is the key.</div>
+          </div>
         </div>
         <span class="confidential-chip">Confidential · noindex</span>
       </div>
@@ -189,7 +296,7 @@
               <div class="locus-chip mono">PRJ</div>
               <div>
                 <h1 class="panel-h1">Projects</h1>
-                <div class="panel-sub">Rosiglitazone × GIPR-Adip adipose RNA-seq, and two studies awaiting data.</div>
+                <div class="panel-sub">One project delivered, two scoped and queued. This list grows — it isn't a table of contents.</div>
               </div>
             </div>
           </div>
@@ -207,16 +314,16 @@
               <article class="project-card reveal" style="--i:1" data-open-project="2" tabindex="0" role="button" aria-label="Open Project 2">
                 <div>
                   <div class="pc-title">Project 2</div>
-                  <div class="pc-sub">Outlined November 9, 2026 — awaiting data delivery</div>
+                  <div class="pc-sub">Scoped with you 9 Nov 2026 · we're holding capacity, send the FASTQs when ready</div>
                 </div>
-                <span class="status-pill pending">Coming soon</span>
+                <span class="status-pill pending">Queued</span>
               </article>
               <article class="project-card reveal" style="--i:2" data-open-project="3" tabindex="0" role="button" aria-label="Open Project 3">
                 <div>
                   <div class="pc-title">Project 3</div>
-                  <div class="pc-sub">Outlined November 9, 2026 — awaiting data delivery</div>
+                  <div class="pc-sub">Scoped with you 9 Nov 2026 · we're holding capacity, send the FASTQs when ready</div>
                 </div>
-                <span class="status-pill pending">Coming soon</span>
+                <span class="status-pill pending">Queued</span>
               </article>
             </div>
           </div>
@@ -264,6 +371,7 @@
               <div class="card reveal">
                 <img src="figures/Fig03_volcano_C1_INT.png" alt="Volcano plots for the baseline genotype contrast (C1) and the genotype by rosiglitazone interaction, showing 10,379 and 861 significant genes respectively." loading="lazy" style="border-radius:8px;margin-bottom:10px;">
                 <p style="font-size:13px;color:var(--ink-500);">Figure 3. The baseline genotype contrast has 10,379 significant genes, and the interaction 861, led by Chst11, Tsku and Aldh1a1.</p>
+                <a href="figure-tour.html#act2" target="_blank" rel="noopener" class="ghost-link" style="display:inline-block;margin-top:10px;">See this figure discussed in the full walkthrough →</a>
               </div>
             </div>
 
@@ -342,15 +450,33 @@
           <div id="project2-view" style="display:none;">
             <h2 class="section-h2 reveal">Project 2</h2>
             <div class="card reveal">
-              <p>Project 2 — an additional RNA-Seq study outlined by Dr. Kusminski on November 9, 2026. Raw data has not yet been delivered to Artemis Biolabs.</p>
-              <p><span class="status-pill pending">Coming soon — awaiting data delivery</span></p>
+              <p>Project 2 — an additional RNA-Seq study outlined by Dr. Kusminski on November 9, 2026. We've scoped this one with you and set it up here; it fills in as soon as the raw data reaches us.</p>
+              <p><span class="status-pill pending">Queued — we're ready when your data is</span></p>
+            </div>
+            <div class="next-steps-card reveal">
+              <div class="nsc-eyebrow">WHAT HAPPENS NEXT</div>
+              <div class="nsc-steps">
+                <div class="nsc-step"><span class="nsc-idx mono">01</span><p>You upload raw FASTQs (or give us a GEO/SRA accession).</p></div>
+                <div class="nsc-step"><span class="nsc-idx mono">02</span><p>We run QC, PCA, and composition estimation and send you a one-page go/no-go read before any differential testing.</p></div>
+                <div class="nsc-step"><span class="nsc-idx mono">03</span><p>Full analysis, figure set, written report, and this panel fills in — typically two to three weeks from receipt.</p></div>
+              </div>
+              <a href="mailto:loganbeharry@gmail.com?subject=Rosi-GIPR%20—%20start%20Project%202" class="ghost-link">Email Logan to start Project 2</a>
             </div>
           </div>
           <div id="project3-view" style="display:none;">
             <h2 class="section-h2 reveal">Project 3</h2>
             <div class="card reveal">
-              <p>Project 3 — an additional RNA-Seq study outlined by Dr. Kusminski on November 9, 2026. Raw data has not yet been delivered to Artemis Biolabs.</p>
-              <p><span class="status-pill pending">Coming soon — awaiting data delivery</span></p>
+              <p>Project 3 — an additional RNA-Seq study outlined by Dr. Kusminski on November 9, 2026. We've scoped this one with you and set it up here; it fills in as soon as the raw data reaches us.</p>
+              <p><span class="status-pill pending">Queued — we're ready when your data is</span></p>
+            </div>
+            <div class="next-steps-card reveal">
+              <div class="nsc-eyebrow">WHAT HAPPENS NEXT</div>
+              <div class="nsc-steps">
+                <div class="nsc-step"><span class="nsc-idx mono">01</span><p>You upload raw FASTQs (or give us a GEO/SRA accession).</p></div>
+                <div class="nsc-step"><span class="nsc-idx mono">02</span><p>We run QC, PCA, and composition estimation and send you a one-page go/no-go read before any differential testing.</p></div>
+                <div class="nsc-step"><span class="nsc-idx mono">03</span><p>Full analysis, figure set, written report, and this panel fills in — typically two to three weeks from receipt.</p></div>
+              </div>
+              <a href="mailto:loganbeharry@gmail.com?subject=Rosi-GIPR%20—%20start%20Project%203" class="ghost-link">Email Logan to start Project 3</a>
             </div>
           </div>
         </div>
@@ -396,6 +522,15 @@
           </div>
 
           <div class="subpanel" id="data-figures" role="tabpanel" hidden>
+            <a class="deep-dive-card" href="figure-tour.html" target="_blank" rel="noopener" aria-label="Read the full figure-by-figure walkthrough — opens in a new tab">
+              <span class="dd-glyph" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span>
+              <span class="dd-body">
+                <span class="dd-eyebrow mono">DEEP DIVE · 29 FIGURES · ~25 MIN READ</span>
+                <span class="dd-title">Read the full figure-by-figure walkthrough</span>
+                <span class="dd-sub">Nine acts, from QC through the 53-gene Tier A list — every figure in the report with the reasoning that produced it, written out in plain language. Opens in a new tab.</span>
+              </span>
+              <span class="dd-arrow mono" aria-hidden="true">↗</span>
+            </a>
             <div class="fig-controls">
               <div class="segmented" role="group" aria-label="Figure filter" id="fig-filter">
                 <button type="button" data-figfilter="all" aria-pressed="true">All 29</button>
@@ -461,6 +596,7 @@
                   <canvas id="scope-mark-static" role="img" aria-label="Artemis Biolabs static mark" aria-hidden="true"></canvas>
                   <div>
                     <p>This page is served with <code class="mono">&lt;meta name="robots" content="noindex,nofollow"&gt;</code> and a sibling <code class="mono">robots.txt</code> disallowing all crawling. There is no login because the link itself is the access control — treat the URL as confidential and do not forward it outside the collaborating lab. No data is transmitted to any backend; this page performs no network calls and keeps no analytics.</p>
+                    <p>There is no Touch ID prompt, password, or any other authentication step anywhere on this page. The confidential link is the only access control, so treat the URL as the credential.</p>
                   </div>
                 </div>
               </section>
@@ -476,7 +612,7 @@
                 <div class="cobrand-div"><span class="rule"></span><span class="x mono">×</span><span class="rule"></span></div>
                 <img class="cobrand-utsw" src="assets/utsw_logo.svg" alt="UT Southwestern Medical Center">
               </div>
-              <p class="footer-line">Artemis Biolabs · November 2026 · Confidential</p>
+              <p class="footer-line">Artemis Biolabs · maintained for the Kusminski / Scherer Laboratory · last updated 18 November 2026 · Confidential</p>
             </div>
           </div>
         </div>
