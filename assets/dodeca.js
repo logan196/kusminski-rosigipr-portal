@@ -1,393 +1,482 @@
-// Artemis Biolabs logomark — a real wireframe dodecahedron (20 vertices,
-// 30 edges, 12 pentagonal faces) rendered on a plain 2D canvas. No
-// three.js, no WebGL. Geometry ported from the reference BioDodecahedron
-// component: a regular dodecahedron built from the three Cartesian vertex
-// families, with faces reconstructed from the dual icosahedron directions.
-//
-// Exposes a single global: window.ArtemisDodeca.mount(canvasEl, opts)
-// opts: { mode: "hero" | "glyph", reducedMotion?: boolean }
-// Returns a controller: { unmount(), settle() }
-(function () {
+/* ===========================================================================
+   Artemis dodecahedron mark — v2 (round 3)
+   Modes: hero (welcome, light ground, data nodes+faces+carriers+hover)
+          glyph (sidebar lockup, dark ground, edges+small nodes, 2 carriers)
+          cobrand (topbar/footer micro, dark ground, edges only, no carriers)
+          static (single frame, no animation — Scope confidentiality mark)
+
+   All instances are driven by window.ArtemisRAF.register(fn, opts) — this
+   file never calls requestAnimationFrame itself.
+   =========================================================================== */
+(function(){
   "use strict";
 
+  // ---- geometry: regular dodecahedron, 20 vertices / 30 edges / 12 faces ----
   var PHI = (1 + Math.sqrt(5)) / 2;
   var INV = 1 / PHI;
 
-  // ---- geometry (computed once, shared by every mounted instance) ----
-  var GEOM = (function build() {
-    var verts = [];
-    [-1, 1].forEach(function (x) {
-      [-1, 1].forEach(function (y) {
-        [-1, 1].forEach(function (z) {
-          verts.push([x, y, z]);
-        });
+  function buildGeometry(){
+    var raw = [];
+    [-1,1].forEach(function(a){
+      [-1,1].forEach(function(b){
+        [-1,1].forEach(function(c){ raw.push([a,b,c]); });
       });
     });
-    [-1, 1].forEach(function (s) {
-      [-1, 1].forEach(function (t) {
-        verts.push([0, s * INV, t * PHI]);
+    [-1,1].forEach(function(a){
+      [-1,1].forEach(function(b){
+        raw.push([0, a*INV, b*PHI]);
+        raw.push([a*INV, b*PHI, 0]);
+        raw.push([a*PHI, 0, b*INV]);
       });
     });
-    [-1, 1].forEach(function (s) {
-      [-1, 1].forEach(function (t) {
-        verts.push([s * INV, t * PHI, 0]);
-      });
-    });
-    [-1, 1].forEach(function (s) {
-      [-1, 1].forEach(function (t) {
-        verts.push([s * PHI, 0, t * INV]);
-      });
-    });
-    // normalize onto the unit sphere (every vertex has the same norm,
-    // sqrt(3), for a dodecahedron built from these coordinate families)
-    var norm = Math.sqrt(3);
-    verts = verts.map(function (v) {
-      return [v[0] / norm, v[1] / norm, v[2] / norm];
-    });
+    // normalize scale so radius ~1
+    var scale = 1 / Math.sqrt(3);
+    var verts = raw.map(function(p){ return [p[0]*scale, p[1]*scale, p[2]*scale]; });
 
-    var EDGE_LEN = (2 * INV) / norm;
+    // edges: connect vertices within a small distance threshold (shortest edge length)
+    var edgeLen = null;
     var edges = [];
-    for (var i = 0; i < verts.length; i++) {
-      for (var j = i + 1; j < verts.length; j++) {
-        var dx = verts[i][0] - verts[j][0];
-        var dy = verts[i][1] - verts[j][1];
-        var dz = verts[i][2] - verts[j][2];
-        var d = Math.sqrt(dx * dx + dy * dy + dz * dz);
-        if (Math.abs(d - EDGE_LEN) < 0.01) edges.push([i, j]);
+    for (var i=0;i<verts.length;i++){
+      for (var j=i+1;j<verts.length;j++){
+        var dx=verts[i][0]-verts[j][0], dy=verts[i][1]-verts[j][1], dz=verts[i][2]-verts[j][2];
+        var d = Math.sqrt(dx*dx+dy*dy+dz*dz);
+        if (edgeLen === null || d < edgeLen) { edgeLen = d; }
+      }
+    }
+    for (var i2=0;i2<verts.length;i2++){
+      for (var j2=i2+1;j2<verts.length;j2++){
+        var dx2=verts[i2][0]-verts[j2][0], dy2=verts[i2][1]-verts[j2][1], dz2=verts[i2][2]-verts[j2][2];
+        var d2 = Math.sqrt(dx2*dx2+dy2*dy2+dz2*dz2);
+        if (d2 < edgeLen * 1.05) edges.push([i2,j2]);
       }
     }
 
-    // 12 face-normal directions (icosahedron vertex directions)
-    var faceDirs = [];
-    [-1, 1].forEach(function (s) {
-      [-1, 1].forEach(function (t) {
-        faceDirs.push([0, s, t * PHI]);
-        faceDirs.push([s, t * PHI, 0]);
-        faceDirs.push([s * PHI, 0, t]);
-      });
-    });
-    faceDirs = faceDirs.map(function (d) {
-      var n = Math.sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]);
-      return [d[0] / n, d[1] / n, d[2] / n];
-    });
+    // faces: 12 pentagons — derive by grouping vertices sharing a face plane normal.
+    // Pragmatic construction: for each of the 12 face-center directions, pick the
+    // 5 nearest vertices and order them angularly.
+    var faceNormals = [];
+    [-1,1].forEach(function(a){ faceNormals.push([0,0,a]); faceNormals.push([0,a,0]); faceNormals.push([a,0,0]); });
+    [-1,1].forEach(function(a){[-1,1].forEach(function(b){[-1,1].forEach(function(c){
+      // not all cube diagonals are dodeca face centers; filter afterward by closeness
+    });});});
+    // Simpler robust approach: dodecahedron face centers = normalized vectors
+    // of the 12 "icosahedron vertex" positions (dual relationship).
+    var ico = [];
+    [-1,1].forEach(function(a){[-1,1].forEach(function(b){
+      ico.push([0,a,b*PHI]);
+      ico.push([a,b*PHI,0]);
+      ico.push([a*PHI,0,b]);
+    });});
+    function norm(v){ var l=Math.sqrt(v[0]*v[0]+v[1]*v[1]+v[2]*v[2]); return [v[0]/l,v[1]/l,v[2]/l]; }
+    var centers = ico.map(norm);
 
-    function sub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
-    function cross(a, b) {
-      return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-    }
-    function dot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
-    function vnorm(a) { return Math.sqrt(dot(a, a)); }
-
-    var faces = faceDirs.map(function (dir) {
-      var withDist = verts.map(function (v, idx) { return { idx: idx, d: dot(v, dir) }; });
-      withDist.sort(function (a, b) { return b.d - a.d; });
-      var five = withDist.slice(0, 5).map(function (o) { return o.idx; });
-      // order the 5 vertices by in-plane angle around dir
-      var center = [0, 0, 0];
-      five.forEach(function (idx) {
-        center[0] += verts[idx][0]; center[1] += verts[idx][1]; center[2] += verts[idx][2];
+    var faces = centers.map(function(c){
+      var withDist = verts.map(function(v,idx){
+        var dot = v[0]*c[0]+v[1]*c[1]+v[2]*c[2];
+        return {idx:idx, dot:dot};
       });
-      center = [center[0] / 5, center[1] / 5, center[2] / 5];
-      // build a basis (u, w) in the face plane
-      var ref = Math.abs(dir[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0];
-      var u = sub(ref, [dir[0] * dot(ref, dir), dir[1] * dot(ref, dir), dir[2] * dot(ref, dir)]);
-      var ul = vnorm(u);
-      u = [u[0] / ul, u[1] / ul, u[2] / ul];
-      var w = cross(dir, u);
-      var angles = five.map(function (idx) {
-        var rel = sub(verts[idx], center);
-        return { idx: idx, ang: Math.atan2(dot(rel, w), dot(rel, u)) };
+      withDist.sort(function(a,b){ return b.dot - a.dot; });
+      var five = withDist.slice(0,5).map(function(x){ return x.idx; });
+      // order angularly around center c
+      var ref = verts[five[0]];
+      // build basis
+      var u = norm([ref[0]-c[0]*(ref[0]*c[0]+ref[1]*c[1]+ref[2]*c[2]), ref[1]-c[1]*(ref[0]*c[0]+ref[1]*c[1]+ref[2]*c[2]), ref[2]-c[2]*(ref[0]*c[0]+ref[1]*c[1]+ref[2]*c[2])]);
+      var w = [c[1]*u[2]-c[2]*u[1], c[2]*u[0]-c[0]*u[2], c[0]*u[1]-c[1]*u[0]];
+      five.sort(function(ia,ib){
+        function ang(idx){
+          var v = verts[idx];
+          var du = v[0]*u[0]+v[1]*u[1]+v[2]*u[2];
+          var dw = v[0]*w[0]+v[1]*w[1]+v[2]*w[2];
+          return Math.atan2(dw,du);
+        }
+        return ang(ia)-ang(ib);
       });
-      angles.sort(function (a, b) { return a.ang - b.ang; });
-      return { verts: angles.map(function (a) { return a.idx; }), normal: dir, center: center };
+      return five;
     });
 
     return { verts: verts, edges: edges, faces: faces };
-  })();
+  }
 
-  function rotPoint(v, rx, ry) {
-    // rotate around X then Y
-    var y1 = v[1] * Math.cos(rx) - v[2] * Math.sin(rx);
-    var z1 = v[1] * Math.sin(rx) + v[2] * Math.cos(rx);
-    var x1 = v[0];
-    var x2 = x1 * Math.cos(ry) + z1 * Math.sin(ry);
-    var z2 = -x1 * Math.sin(ry) + z1 * Math.cos(ry);
+  var GEO = buildGeometry();
+
+  function rotPoint(p, rx, ry){
+    var x=p[0], y=p[1], z=p[2];
+    // rotate around X
+    var cy1=Math.cos(rx), sy1=Math.sin(rx);
+    var y1 = y*cy1 - z*sy1;
+    var z1 = y*sy1 + z*cy1;
+    // rotate around Y
+    var cy2=Math.cos(ry), sy2=Math.sin(ry);
+    var x2 = x*cy2 + z1*sy2;
+    var z2 = -x*sy2 + z1*cy2;
     return [x2, y1, z2];
   }
 
-  function project(v, R, cx, cy, tiltX, tiltY) {
-    var p = rotPoint(v, tiltX, tiltY);
-    var persp = 3.4 / (3.4 + p[2]);
-    var s = R * persp;
-    return { x: cx + p[0] * s, y: cy + p[1] * s, z: p[2], near: (p[2] + 1) / 2 };
+  function project(p, w, h, scalePx){
+    var persp = 2.6 / (2.6 - p[2]);
+    return {
+      x: w/2 + p[0] * scalePx * persp,
+      y: h/2 + p[1] * scalePx * persp,
+      z: p[2],
+      persp: persp
+    };
   }
 
-  function mount(canvas, opts) {
+  var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
+  function lerp(a,b,t){ return a + (b-a)*t; }
+
+  var MODE_SPIN = {
+    hero:   { rx: 0.16,  ry: 0.115 },
+    glyph:  { rx: 0.085, ry: 0.060 },
+    cobrand:{ rx: 0.085, ry: 0.060 }
+  };
+
+  function create(canvas, opts){
     opts = opts || {};
-    var mode = opts.mode === "glyph" ? "glyph" : "hero";
+    var mode = opts.mode || "hero";
+    var getNodeData = opts.getNodeData || null; // () => [{gene,log2FC,padj,compartment,secreted}] length 20, rank order
+    var onNodeClick = opts.onNodeClick || null;
+    var onHoverChange = opts.onHoverChange || null; // (nodeOrNull)
+    var tipEl = opts.tipEl || null;
+    var wrapEl = opts.wrapEl || canvas.parentElement;
+    var reactiveRoot = opts.reactiveRoot || null; // element to listen for proximity (hero)
+
     var ctx = canvas.getContext("2d");
-    var reduced = !!opts.reducedMotion ||
-      (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    var angleX = Math.random()*Math.PI, angleY = Math.random()*Math.PI;
+    var spinMulCur = 1, spinMulTarget = 1;
+    var tiltX = 0, tiltY = 0, tiltXTarget = 0, tiltYTarget = 0;
+    var boostUntil = 0;
+    var cw=0, ch=0, dpr=1;
+    var hoverNode = -1;
+    var pointerLocal = null; // {x,y} in CSS px within canvas
+    var nodeData = null;
+    var maxAbsFC = 1;
+    var carriers = [];
+    var numCarriers = mode === "hero" ? 4 : (mode === "glyph" ? 2 : 0);
+    var entranceStart = performance.now();
+    var entranceDur = 600;
+    var settling = false;
+    var settleStart = 0;
+    var settleExtra = 0;
+    var destroyed = false;
+    var staticDrawn = false;
 
-    var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    var w = 0, h = 0;
-
-    function resize() {
+    function resize(){
       var rect = canvas.getBoundingClientRect();
-      w = rect.width || canvas.width;
-      h = rect.height || canvas.height;
-      canvas.width = Math.max(1, Math.round(w * dpr));
-      canvas.height = Math.max(1, Math.round(h * dpr));
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      cw = Math.max(1, Math.round(rect.width));
+      ch = Math.max(1, Math.round(rect.height));
+      canvas.width = Math.round(cw*dpr);
+      canvas.height = Math.round(ch*dpr);
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+      // changing canvas.width/height just wiped the pixel buffer — if we're
+      // in the draw-once (reduced-motion) path, clear the "already drawn"
+      // flag so the next tick redraws at the new size instead of staying
+      // permanently blank after a hide/show cycle (e.g. workspace <-> welcome).
+      staticDrawn = false;
     }
     resize();
+    window.addEventListener("resize", resize);
 
-    var state = {
-      rx: 0.5, ry: 0.7,
-      targetTiltX: 0, targetTiltY: 0,
-      tiltX: 0, tiltY: 0,
-      t: 0,
-      settling: null // {start, duration}
-    };
+    function refreshNodeData(){
+      if (!getNodeData) return;
+      var arr = getNodeData();
+      if (!arr || !arr.length) return;
+      nodeData = arr;
+      maxAbsFC = 0;
+      for (var i=0;i<arr.length;i++){
+        maxAbsFC = Math.max(maxAbsFC, Math.abs(arr[i].log2FC || 0));
+      }
+      if (!maxAbsFC) maxAbsFC = 1;
+    }
+    refreshNodeData();
 
-    var EDGE_SEQ = GEOM.edges;
-    var carriers = mode === "hero" ? [
-      { offset: 0 }, { offset: EDGE_SEQ.length / 2 }
-    ] : [];
-
-    var running = false;
-    var rafId = null;
-    var lastTs = null;
-    var visible = true;
-    var tabVisible = true;
-    var switching = false;
-
-    function speeds() {
-      return mode === "hero"
-        ? { rx: 0.09, ry: 0.065 }
-        : { rx: 0.05, ry: 0.035 };
+    for (var c=0;c<numCarriers;c++){
+      carriers.push({ edge: Math.floor(Math.random()*GEO.edges.length), t: Math.random() });
     }
 
-    function draw() {
-      ctx.clearRect(0, 0, w, h);
-      var R = Math.min(w, h) / 2 * 0.86;
-      var cx = w / 2, cy = h / 2;
-      var tiltX = state.rx + state.tiltX;
-      var tiltY = state.ry + state.tiltY;
+    // ---- pointer proximity reactivity (hero only) ----
+    var prox = 0, proxTarget = 0;
+    function onPointerMove(e){
+      var rect = canvas.getBoundingClientRect();
+      var lx = e.clientX - rect.left, ly = e.clientY - rect.top;
+      pointerLocal = { x: lx, y: ly };
+      if (reactiveRoot){
+        var wrapRect = wrapEl.getBoundingClientRect();
+        var cx = wrapRect.left + wrapRect.width/2, cy = wrapRect.top + wrapRect.height/2;
+        var d = Math.hypot(e.clientX-cx, e.clientY-cy);
+        proxTarget = clamp(1 - d/420, 0, 1);
+      }
+    }
+    function onPointerLeave(){ proxTarget = 0; pointerLocal = null; hoverNode = -1; if (onHoverChange) onHoverChange(null); hideTip(); }
+    if (reactiveRoot){
+      reactiveRoot.addEventListener("pointermove", onPointerMove);
+      reactiveRoot.addEventListener("pointerleave", onPointerLeave);
+    } else {
+      canvas.addEventListener("pointermove", onPointerMove);
+      canvas.addEventListener("pointerleave", onPointerLeave);
+    }
+    if (mode === "hero"){
+      canvas.addEventListener("click", function(){
+        if (hoverNode >= 0 && nodeData && onNodeClick) onNodeClick(nodeData[hoverNode]);
+      });
+    }
 
-      var pv = GEOM.verts.map(function (v) { return project(v, R, cx, cy, tiltX, tiltY); });
+    function hideTip(){ if (tipEl) tipEl.classList.remove("show"); }
 
-      if (mode === "hero") {
-        // (a) faces, depth sorted back to front
-        var faceDepth = GEOM.faces.map(function (f, i) {
-          var rc = rotPoint(f.normal, tiltX, tiltY);
-          return { i: i, z: rc[2], facing: Math.max(0, (rc[2] + 1) / 2) };
-        }).sort(function (a, b) { return a.z - b.z; });
+    function fmtFC(v){
+      if (v == null || isNaN(v)) return "—";
+      var s = v > 0 ? "+" : "";
+      return s + v.toFixed(3);
+    }
+    function fmtPadjText(v){
+      if (v == null || isNaN(v)) return "—";
+      if (v === 0) return "<1e-300";
+      if (v < 0.001) return v.toExponential(1).replace("e-", "e-").replace("+","");
+      return v.toPrecision(2);
+    }
+    window.ArtemisDodeca_fmtFC = fmtFC;
+    window.ArtemisDodeca_fmtPadjText = fmtPadjText;
 
-        faceDepth.forEach(function (fd) {
-          var f = GEOM.faces[fd.i];
-          var alpha = 0.018 + 0.05 * fd.facing;
+    function nodeColor(fc, secreted, near, hot){
+      var alpha = 0.45 + 0.50*near;
+      var base = fc > 0 ? [168,90,28] : [31,111,160]; // data-up / data-down
+      return "rgba(" + base[0] + "," + base[1] + "," + base[2] + "," + alpha.toFixed(3) + ")";
+    }
+
+    function draw(now){
+      ctx.clearRect(0,0,cw,ch);
+      var spinCfg = MODE_SPIN[mode] || MODE_SPIN.glyph;
+      var size = Math.min(cw,ch);
+      var scalePx = size * 0.40;
+
+      var rx = angleX, ry = angleY;
+      var faceAlphaBase = mode === "hero" ? 1 : 0;
+      var dark = mode === "glyph" || mode === "cobrand";
+
+      // project all verts
+      var proj = GEO.verts.map(function(v){
+        var rv = rotPoint(v, rx + tiltX, ry + tiltY);
+        return project(rv, cw, ch, scalePx);
+      });
+
+      // faces (hero only, very subtle)
+      if (mode === "hero"){
+        GEO.faces.forEach(function(face){
+          var avgZ = 0;
+          face.forEach(function(idx){ avgZ += proj[idx].z; });
+          avgZ /= face.length;
+          var facing = clamp((avgZ+1)/2, 0, 1);
           ctx.beginPath();
-          f.verts.forEach(function (vi, k) {
-            var p = pv[vi];
-            if (k === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+          face.forEach(function(idx, k){
+            var p = proj[idx];
+            if (k===0) ctx.moveTo(p.x,p.y); else ctx.lineTo(p.x,p.y);
           });
           ctx.closePath();
-          ctx.fillStyle = "rgba(15,118,110," + alpha.toFixed(3) + ")";
+          ctx.fillStyle = "rgba(15,118,110," + (0.018 + 0.050*facing).toFixed(3) + ")";
           ctx.fill();
         });
+      }
 
-        // (b) edges
-        GEOM.edges.forEach(function (e) {
-          var a = pv[e[0]], b = pv[e[1]];
-          var near = (a.near + b.near) / 2;
-          ctx.beginPath();
-          ctx.moveTo(a.x, a.y);
-          ctx.lineTo(b.x, b.y);
-          ctx.strokeStyle = "rgba(17,94,89," + (0.14 + 0.45 * near).toFixed(3) + ")";
-          ctx.lineWidth = 1.1;
-          ctx.lineCap = "round";
-          ctx.stroke();
+      // edges
+      var hotEdgeSet = {};
+      if (hoverNode >= 0){
+        GEO.edges.forEach(function(e, ei){
+          if (e[0]===hoverNode || e[1]===hoverNode) hotEdgeSet[ei] = true;
         });
-
-        // (c) vertex dots
-        pv.forEach(function (p) {
-          var r = 2.4 + 1.6 * p.near;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
-          ctx.fillStyle = "rgba(15,118,110," + (0.35 + 0.6 * p.near).toFixed(3) + ")";
-          ctx.fill();
-        });
-
-        // signal carriers (edges only, capped at two)
-        if (!reduced) {
-          carriers.forEach(function (c) {
-            var total = EDGE_SEQ.length;
-            var pos = (c.offset + state.t * 0.35) % total;
-            [0, -0.18, -0.36].forEach(function (d, k) {
-              var pp = ((pos + d) % total + total) % total;
-              var ei = Math.floor(pp);
-              var frac = pp - ei;
-              var e = EDGE_SEQ[ei];
-              var a = pv[e[0]], b = pv[e[1]];
-              var x = a.x + (b.x - a.x) * frac;
-              var y = a.y + (b.y - a.y) * frac;
-              var alpha = 0.55 * (1 - k * 0.42);
-              ctx.beginPath();
-              ctx.arc(x, y, 2.6 - k * 0.5, 0, Math.PI * 2);
-              ctx.fillStyle = "rgba(15,118,110," + Math.max(0, alpha).toFixed(3) + ")";
-              ctx.fill();
-            });
-          });
-        }
-      } else {
-        // glyph: edges only, no faces, tiny vertex dots
-        GEOM.edges.forEach(function (e) {
-          var a = pv[e[0]], b = pv[e[1]];
-          var near = (a.near + b.near) / 2;
-          ctx.beginPath();
-          ctx.moveTo(a.x, a.y);
-          ctx.lineTo(b.x, b.y);
-          ctx.strokeStyle = "rgba(17,94,89," + Math.min(1, (0.35 + 0.5 * near + state.glyphBoost) ).toFixed(3) + ")";
+      }
+      GEO.edges.forEach(function(e, ei){
+        var p1 = proj[e[0]], p2 = proj[e[1]];
+        var nearZ = clamp(((p1.z+p2.z)/2 + 1)/2, 0, 1);
+        var hot = hotEdgeSet[ei];
+        ctx.beginPath();
+        ctx.moveTo(p1.x,p1.y); ctx.lineTo(p2.x,p2.y);
+        if (hot){
+          ctx.strokeStyle = "rgba(17,94,89,0.92)";
+          ctx.lineWidth = 1.8;
+        } else if (dark){
+          ctx.strokeStyle = "rgba(94,234,212," + (0.42+0.40*nearZ).toFixed(3) + ")";
           ctx.lineWidth = 0.9;
-          ctx.lineCap = "round";
-          ctx.stroke();
+        } else {
+          ctx.strokeStyle = "rgba(17,94,89," + (0.14+0.45*nearZ).toFixed(3) + ")";
+          ctx.lineWidth = 1;
+        }
+        ctx.stroke();
+      });
+
+      // carriers (signal pulses)
+      if (numCarriers > 0 && !reducedMotion){
+        carriers.forEach(function(car){
+          var e = GEO.edges[car.edge];
+          var p1 = proj[e[0]], p2 = proj[e[1]];
+          var trailDots = 5;
+          for (var k=0;k<trailDots;k++){
+            var tt = car.t - k*0.045;
+            if (tt < 0) tt += 1;
+            var x = lerp(p1.x,p2.x,tt), y = lerp(p1.y,p2.y,tt);
+            var alpha = 0.55 * (1 - k*0.19);
+            if (alpha <= 0) continue;
+            ctx.beginPath();
+            ctx.arc(x,y,1.6,0,Math.PI*2);
+            ctx.fillStyle = dark ? "rgba(94,234,212," + alpha.toFixed(3) + ")" : "rgba(20,128,138," + alpha.toFixed(3) + ")";
+            ctx.fill();
+          }
         });
-        pv.forEach(function (p) {
+      }
+
+      // nodes
+      if (mode === "hero" && nodeData){
+        var tNow = now;
+        nodeData.forEach(function(d, idx){
+          if (idx >= proj.length) return;
+          var p = proj[idx];
+          var near = clamp((p.z+1)/2, 0, 1);
+          var hot = idx === hoverNode;
+          var baseR = 2.2 + 2.6*near + 1.8*(Math.abs(d.log2FC||0)/maxAbsFC);
+          // entrance flash-in
+          var appearAt = entranceStart + idx*30;
+          var ef = clamp((tNow - appearAt)/entranceDur, 0, 1);
+          var scaleMul = 1;
+          if (ef < 1 && !reducedMotion){
+            if (ef <= 0) { scaleMul = 0; }
+            else {
+              // spring overshoot to 1.6x then settle to 1
+              var ov = Math.sin(ef*Math.PI) * 0.6 * (1-ef);
+              scaleMul = ef + ov;
+            }
+          }
+          var r = baseR * scaleMul + (hot ? 4*clamp((tNow-(hotSince||0))/120,0,1) : 0);
+          if (r <= 0) return;
           ctx.beginPath();
-          ctx.arc(p.x, p.y, 1.2, 0, Math.PI * 2);
-          ctx.fillStyle = "rgba(17,94,89," + Math.min(1, (0.35 + 0.5 * p.near + state.glyphBoost)).toFixed(3) + ")";
+          ctx.arc(p.x,p.y,r,0,Math.PI*2);
+          ctx.fillStyle = nodeColor(d.log2FC, d.secreted, near, hot);
+          ctx.fill();
+          if (d.secreted){
+            ctx.beginPath();
+            ctx.arc(p.x,p.y,r+1.4,0,Math.PI*2);
+            ctx.strokeStyle = "rgba(15,118,110," + (0.3+0.4*near).toFixed(3) + ")";
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
+        });
+      } else if (mode === "glyph"){
+        proj.forEach(function(p){
+          var near = clamp((p.z+1)/2, 0, 1);
+          ctx.beginPath();
+          ctx.arc(p.x,p.y,1.4,0,Math.PI*2);
+          ctx.fillStyle = "rgba(153,246,228," + (0.45+0.50*near).toFixed(3) + ")";
           ctx.fill();
         });
       }
     }
 
-    state.glyphBoost = 0;
-
-    function frame(ts) {
-      if (!running) return;
-      if (lastTs === null) lastTs = ts;
-      var dt = Math.min(0.05, (ts - lastTs) / 1000);
-      lastTs = ts;
-
-      if (!switching) {
-        state.t += dt;
-        var sp = speeds();
-        if (state.settling) {
-          var el = (ts - state.settling.start) / state.settling.duration;
-          if (el >= 1) {
-            state.settling = null;
-          } else {
-            var eased = 1 - Math.pow(1 - el, 3);
-            state.ry = state.settling.fromRy + eased * (Math.PI * 2);
-          }
-        }
-        if (!state.settling) {
-          state.rx += sp.rx * dt;
-          state.ry += sp.ry * dt;
-        }
-        if (mode === "hero") {
-          state.tiltX += (state.targetTiltX - state.tiltX) * 0.06;
-          state.tiltY += (state.targetTiltY - state.tiltY) * 0.06;
-        }
-        draw();
+    var hotSince = 0;
+    function hitTest(){
+      if (mode !== "hero" || !pointerLocal || !nodeData) { if (hoverNode!==-1){hoverNode=-1; if(onHoverChange) onHoverChange(null); hideTip();} return; }
+      var size = Math.min(cw,ch);
+      var scalePx = size * 0.40;
+      var best = -1, bestD = 11;
+      GEO.verts.forEach(function(v, idx){
+        var rv = rotPoint(v, angleX+tiltX, angleY+tiltY);
+        var p = project(rv, cw, ch, scalePx);
+        var d = Math.hypot(p.x-pointerLocal.x, p.y-pointerLocal.y);
+        if (d < bestD){ bestD = d; best = idx; }
+      });
+      if (best !== hoverNode){
+        hoverNode = best;
+        hotSince = performance.now();
+        if (onHoverChange) onHoverChange(best>=0 && nodeData ? nodeData[best] : null);
+        if (best>=0) canvas.style.cursor = "pointer"; else { canvas.style.cursor="default"; hideTip(); }
       }
-      rafId = window.requestAnimationFrame(frame);
     }
 
-    function start() {
-      if (running || reduced) return;
-      running = true;
-      lastTs = null;
-      rafId = window.requestAnimationFrame(frame);
-    }
-    function stop() {
-      running = false;
-      if (rafId) window.cancelAnimationFrame(rafId);
-      rafId = null;
-    }
+    var lastT = null;
+    function tick(dt, now){
+      if (destroyed) return;
+      if (reducedMotion){
+        if (!staticDrawn){ draw(now); staticDrawn = true; }
+        hitTest();
+        return;
+      }
+      // spin multiplier easing
+      spinMulTarget = 1 + 1.6*prox;
+      if (now < boostUntil) spinMulTarget = Math.max(spinMulTarget, 2.2);
+      spinMulCur += (spinMulTarget - spinMulCur) * 0.08;
+      prox += (proxTarget - prox) * 0.06;
 
-    // initial paint (also the sole frame under reduced motion)
-    draw();
-    if (!reduced) start();
+      tiltXTarget = reactiveRoot ? (pointerLocal ? clamp((pointerLocal.y/ch - 0.5)*2, -1, 1) * (0.09 + 0.17*prox) : 0) : 0;
+      tiltYTarget = reactiveRoot ? (pointerLocal ? clamp((pointerLocal.x/cw - 0.5)*2, -1, 1) * (0.09 + 0.17*prox) : 0) : 0;
+      tiltX += (tiltXTarget - tiltX) * 0.06;
+      tiltY += (tiltYTarget - tiltY) * 0.06;
 
-    var io = null;
-    if ("IntersectionObserver" in window) {
-      io = new IntersectionObserver(function (entries) {
-        entries.forEach(function (en) {
-          visible = en.isIntersecting;
-          if (visible && tabVisible && !reduced) start(); else stop();
-        });
-      }, { threshold: 0.01 });
-      io.observe(canvas);
-    }
-    function onVis() {
-      tabVisible = document.visibilityState === "visible";
-      if (visible && tabVisible && !reduced) start(); else stop();
-    }
-    document.addEventListener("visibilitychange", onVis);
+      var spinCfg = MODE_SPIN[mode] || MODE_SPIN.glyph;
+      var mul = spinMulCur;
+      angleX += spinCfg.rx * dt * mul;
+      angleY += spinCfg.ry * dt * mul;
 
-    function onResize() { resize(); draw(); }
-    window.addEventListener("resize", onResize);
-
-    // pointer parallax (hero only)
-    var parent = canvas.closest ? canvas.closest(".hero-mark-col") : null;
-    function onPointerMove(e) {
-      if (reduced || mode !== "hero") return;
-      var rect = canvas.getBoundingClientRect();
-      var nx = (e.clientX - rect.left - rect.width / 2) / (rect.width / 2);
-      var ny = (e.clientY - rect.top - rect.height / 2) / (rect.height / 2);
-      nx = Math.max(-1, Math.min(1, nx));
-      ny = Math.max(-1, Math.min(1, ny));
-      state.targetTiltY = nx * 0.09;
-      state.targetTiltX = ny * 0.09;
-    }
-    function onPointerLeave() {
-      state.targetTiltX = 0;
-      state.targetTiltY = 0;
-    }
-    if (mode === "hero" && !reduced && parent) {
-      parent.addEventListener("pointermove", onPointerMove);
-      parent.addEventListener("pointerleave", onPointerLeave);
-    }
-
-    // glyph hover brighten
-    if (mode === "glyph" && !reduced) {
-      var brightenTo = function (target) {
-        var startVal = state.glyphBoost, startT = performance.now();
-        function step(ts) {
-          var el = Math.min(1, (ts - startT) / 160);
-          state.glyphBoost = startVal + (target - startVal) * el;
-          draw();
-          if (el < 1) window.requestAnimationFrame(step);
+      if (settling){
+        var el = now - settleStart;
+        if (el < 900){
+          angleY += (Math.PI*2/ (900/1000)) * dt;
+        } else {
+          settling = false;
         }
-        window.requestAnimationFrame(step);
-      };
-      canvas.__brighten = brightenTo;
+      }
+
+      carriers.forEach(function(car){
+        car.t += 0.62 * mul * dt;
+        if (car.t > 1){ car.t = 0; car.edge = Math.floor(Math.random()*GEO.edges.length); }
+      });
+
+      hitTest();
+      draw(now);
+
+      // tooltip positioning for hero
+      if (mode === "hero" && tipEl){
+        if (hoverNode >= 0 && nodeData){
+          var d = nodeData[hoverNode];
+          var size = Math.min(cw,ch), scalePx = size*0.40;
+          var rv = rotPoint(GEO.verts[hoverNode], angleX+tiltX, angleY+tiltY);
+          var p = project(rv, cw, ch, scalePx);
+          var fc = d.log2FC, lo = d.ci_lo, hi = d.ci_hi;
+          tipEl.innerHTML = '<span class="g">'+d.gene+'</span><br>INT log2FC '+fmtFC(fc)+(lo!=null?'  ['+fmtFC(lo)+', '+fmtFC(hi)+']':'')+'<br>padj '+fmtPadjText(d.padj)+' · '+(d.compartment||'—')+(d.secreted?' · secreted':'');
+          var left = p.x + 12, top = p.y - 10;
+          if (left + 170 > cw) left = p.x - 182;
+          tipEl.style.left = left+"px";
+          tipEl.style.top = top+"px";
+          tipEl.classList.add("show");
+        } else {
+          hideTip();
+        }
+      }
+    }
+
+    function hoverBoost(ms){ boostUntil = performance.now() + (ms||1400); }
+    function settle(){ settling = true; settleStart = performance.now(); entranceStart = performance.now(); staticDrawn=false; }
+    function destroy(){
+      destroyed = true;
+      window.removeEventListener("resize", resize);
+      if (reactiveRoot){
+        reactiveRoot.removeEventListener("pointermove", onPointerMove);
+        reactiveRoot.removeEventListener("pointerleave", onPointerLeave);
+      } else {
+        canvas.removeEventListener("pointermove", onPointerMove);
+        canvas.removeEventListener("pointerleave", onPointerLeave);
+      }
     }
 
     return {
-      setSwitching: function (v) { switching = v; },
-      hoverBrighten: function (on) {
-        if (canvas.__brighten) canvas.__brighten(on ? 0.15 : 0);
-      },
-      settle: function () {
-        if (reduced) return;
-        state.settling = { start: performance.now(), duration: 900, fromRy: state.ry };
-      },
-      unmount: function () {
-        stop();
-        if (io) io.disconnect();
-        document.removeEventListener("visibilitychange", onVis);
-        window.removeEventListener("resize", onResize);
-        if (parent) {
-          parent.removeEventListener("pointermove", onPointerMove);
-          parent.removeEventListener("pointerleave", onPointerLeave);
-        }
-      },
-      redraw: draw
+      tick: tick,
+      hoverBoost: hoverBoost,
+      settle: settle,
+      destroy: destroy,
+      refreshNodeData: refreshNodeData,
+      canvas: canvas,
+      mode: mode
     };
   }
 
-  window.ArtemisDodeca = { mount: mount };
+  window.ArtemisDodeca = { create: create, GEO: GEO, reducedMotion: reducedMotion };
 })();
