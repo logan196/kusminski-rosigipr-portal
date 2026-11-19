@@ -4,163 +4,132 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Rosi-GIPR Figure Tour</title>
+<title>Figure Tour — Artemis Biolabs · Kusminski / Scherer</title>
+<meta name="description" content="Figure-by-figure walkthrough of the Rosiglitazone × GIPR-Adip adipose RNA-seq analysis. Confidential — not indexed.">
+<meta name="author" content="Artemis Biolabs">
+<meta name="color-scheme" content="light">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#0B1719">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32">
+<link rel="icon" href="favicon-16.png" sizes="16x16">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<!-- the portal's shared foundation: fonts, tokens, reset, type scale,
+     .card/.mono/.ghost-link/.site-footer primitives. Only the tour's own
+     layout (acts, figure plates, the rail) is declared below. -->
+<link rel="stylesheet" href="assets/site.css">
 <style>
-  @font-face{
-    font-family:"Inter";
-    src:url("assets/Inter.woff2") format("woff2");
-    font-weight:100 900;
-    font-style:normal;
-    font-display:swap;
-    font-synthesis-weight:none;
-  }
-  @font-face{
-    font-family:"JetBrains Mono";
-    src:url("assets/JetBrainsMono-400.woff2") format("woff2");
-    font-weight:400;
-    font-style:normal;
-    font-display:swap;
-  }
-  @font-face{
-    font-family:"JetBrains Mono";
-    src:url("assets/JetBrainsMono-600.woff2") format("woff2");
-    font-weight:600;
-    font-style:normal;
-    font-display:swap;
-  }
-
-  :root {
-    /* retuned to the portal's own tokens — same voice, instantly */
-    --bg: #FBFCFD;
-    --bg-raised: #FFFFFF;
-    --ink: #11161A;
-    --ink-muted: #5F6B73;
-    --ink-faint: #636E78;
-    --hairline: #E3E7EA;
-    --accent-up: #A85A1C;
-    --accent-up-soft: #FDF4EA;
-    --accent-down: #1F6FA0;
-    --accent-down-soft: #EDF4FA;
-    --accent-brand: #0F766E;
-    --accent-brand-soft: #0F766E12;
-    --rail-bg: #0B1719;
-    --rail-ink: #F2F8F7;
-    --rail-ink-muted: #8FA7A5;
-    --rail-rule: rgba(45,212,191,0.22);
-    --rail-x: #4E6F6B;
-    --focus: #0F766E;
-  }
-
-  /* single light theme — intentionally matching the portal, which never
-     flips dark on system preference. See figureTourIntegration note (d). */
-
-  * { box-sizing: border-box; }
+  /* ---------- tour-only layout ---------- */
   html { scroll-behavior: smooth; }
-  body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--ink);
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    font-size: 16px;
-    line-height: 1.65;
-  }
-  ::selection { background: var(--accent-down-soft); }
-  a { color: var(--accent-brand); }
-  a:focus-visible, button:focus-visible, summary:focus-visible {
-    outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 2px;
-  }
-
-  .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+  body { font-size: 16px; line-height: var(--lh-body); color: var(--ink-900); }
+  ::selection { background: var(--data-down-bg); }
   .tabular { font-variant-numeric: tabular-nums; }
 
   /* ---------- shell ---------- */
   .shell { display: grid; grid-template-columns: 280px minmax(0,1fr); min-height: 100vh; }
-  @media (max-width: 880px) { .shell { grid-template-columns: 1fr; } }
+  @media (max-width: 960px) { .shell { grid-template-columns: 1fr; } }
 
   /* ---------- rail ---------- */
   .rail {
-    background: var(--rail-bg); color: var(--rail-ink);
+    background: var(--brand-dark-1); color: var(--brand-ink);
     padding: 2rem 1.5rem 2rem;
     position: sticky; top: 0; align-self: start; height: 100vh;
     overflow-y: auto; display: flex; flex-direction: column; gap: 1.75rem;
   }
-  @media (max-width: 880px) { .rail { position: static; height: auto; } }
+  @media (max-width: 960px) { .rail { position: static; height: auto; } }
   .rail-brand { display: flex; flex-direction: column; gap: .15rem; }
-  .rail-brand .k { font-family: 'JetBrains Mono'; font-size: .72rem; letter-spacing: .09em; text-transform: uppercase; color: var(--rail-ink-muted); }
-  .rail-brand .v { font-family: 'JetBrains Mono'; font-weight: 600; font-size: 1.02rem; }
+  .rail-brand .k { font-family: var(--font-mono); font-size: var(--fs-micro); letter-spacing: .09em; text-transform: uppercase; color: var(--brand-ink-muted); }
+  .rail-brand .v { font-family: var(--font-mono); font-weight: 600; font-size: 1.02rem; }
   .rail-stats { display: grid; gap: .65rem; padding: .85rem 0; border-top: 1px solid #ffffff1c; border-bottom: 1px solid #ffffff1c; }
-  .rail-stat { display: flex; justify-content: space-between; gap: .5rem; font-family: 'JetBrains Mono'; font-size: .78rem; }
-  .rail-stat .n { color: var(--rail-ink); font-weight: 600; }
-  .rail-stat .l { color: var(--rail-ink-muted); }
+  .rail-stat { display: flex; justify-content: space-between; gap: .5rem; font-family: var(--font-mono); font-size: .78rem; }
+  .rail-stat .n { color: var(--brand-ink); font-weight: 600; }
+  .rail-stat .l { color: var(--brand-ink-muted); }
   .rail-nav { display: flex; flex-direction: column; gap: .15rem; font-size: .84rem; }
   .rail-nav a {
-    color: var(--rail-ink-muted); text-decoration: none; padding: .4rem .5rem;
+    color: var(--brand-ink-muted); text-decoration: none; padding: .4rem .5rem;
     border-radius: 5px; display: flex; gap: .55rem; align-items: baseline;
     transition: background .15s, color .15s;
   }
-  .rail-nav a:hover, .rail-nav a:focus-visible { background: #ffffff10; color: var(--rail-ink); }
-  .rail-nav a .idx { font-family: 'JetBrains Mono'; color: var(--accent-brand); opacity: .9; flex-shrink: 0; }
-  .rail-foot { margin-top: auto; font-family: 'JetBrains Mono'; font-size: .7rem; color: var(--rail-ink-muted); line-height: 1.6; }
+  .rail-nav a:hover, .rail-nav a:focus-visible { background: #ffffff10; color: var(--brand-ink); }
+  .rail-nav a .idx { font-family: var(--font-mono); color: var(--accent-600); opacity: .9; flex-shrink: 0; }
+  .rail-foot { margin-top: auto; font-family: var(--font-mono); font-size: var(--fs-micro); color: var(--brand-ink-muted); line-height: 1.6; }
 
   /* ---------- main ---------- */
-  main { padding: 3.5rem clamp(1.25rem, 4vw, 4rem) 6rem; max-width: 920px; }
+  main { padding: 0 0 6rem; }
+  main > .intro, main > .act { max-width: 920px; margin-left: clamp(1.25rem, 4vw, 4rem); margin-right: clamp(1.25rem, 4vw, 4rem); }
+  main > .intro { margin-top: 3rem; }
 
-  .intro { padding-bottom: 2.5rem; border-bottom: 1px solid var(--hairline); margin-bottom: 3rem; }
-  .intro .eyebrow { font-family: 'JetBrains Mono'; font-size: .76rem; letter-spacing: .1em; text-transform: uppercase; color: var(--accent-brand); margin-bottom: .9rem; }
-  .intro h1 { font-family: 'JetBrains Mono'; font-size: clamp(1.7rem, 3.4vw, 2.5rem); font-weight: 700; line-height: 1.15; margin: 0 0 1rem; text-wrap: balance; letter-spacing: -.01em; }
-  .intro p { max-width: 62ch; color: var(--ink-muted); font-size: 1.05rem; margin: 0 0 .75rem; }
+  .intro { padding-bottom: 2.5rem; border-bottom: 1px solid var(--border-subtle); margin-bottom: 3rem; }
+  .intro .eyebrow { font-family: var(--font-mono); font-size: .76rem; letter-spacing: .1em; text-transform: uppercase; color: var(--accent-600); margin-bottom: .9rem; }
+  .intro h1 { font-family: var(--font-mono); font-size: clamp(1.7rem, 3.4vw, 2.5rem); font-weight: 700; line-height: 1.15; margin: 0 0 1rem; text-wrap: balance; letter-spacing: -.01em; }
+  .intro p { max-width: 62ch; color: var(--ink-500); font-size: 1.05rem; margin: 0 0 .75rem; }
   .intro .legend { display: flex; gap: 1.4rem; margin-top: 1.4rem; flex-wrap: wrap; }
-  .swatch { display: flex; align-items: center; gap: .5rem; font-family: 'JetBrains Mono'; font-size: .78rem; color: var(--ink-muted); }
+  .swatch { display: flex; align-items: center; gap: .5rem; font-family: var(--font-mono); font-size: .78rem; color: var(--ink-500); }
   .swatch i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
-  .swatch.up i { background: var(--accent-up); }
-  .swatch.down i { background: var(--accent-down); }
+  .swatch.up i { background: var(--data-up); }
+  .swatch.down i { background: var(--data-down); }
 
   .act { margin-bottom: 4.5rem; scroll-margin-top: 1.5rem; }
   .act-head { display: flex; gap: 1rem; align-items: baseline; margin-bottom: 1rem; }
-  .act-num { font-family: 'JetBrains Mono'; font-weight: 700; font-size: 1rem; color: var(--accent-brand); flex-shrink: 0; }
-  .act-head h2 { font-family: 'JetBrains Mono'; font-size: 1.3rem; font-weight: 600; margin: 0; text-wrap: balance; }
-  .act-frame { color: var(--ink-muted); max-width: 68ch; margin: 0 0 1.75rem; }
+  .act-num { font-family: var(--font-mono); font-weight: 700; font-size: 1rem; color: var(--accent-600); flex-shrink: 0; }
+  .act-head h2 { font-family: var(--font-mono); font-size: 1.3rem; font-weight: 600; margin: 0; text-wrap: balance; }
+  .act-frame { color: var(--ink-500); max-width: 68ch; margin: 0 0 1.75rem; }
 
   .fig {
-    background: var(--bg-raised); border: 1px solid var(--hairline); border-radius: 10px;
+    background: var(--surface-card); border: 1px solid var(--border-subtle); border-radius: 10px;
     overflow: hidden; margin-bottom: 1.75rem;
     opacity: 0; transform: translateY(10px); transition: opacity .5s ease, transform .5s ease;
   }
   .fig.in-view { opacity: 1; transform: translateY(0); }
   @media (prefers-reduced-motion: reduce) { .fig { opacity: 1; transform: none; transition: none; } }
-  .fig-img-wrap { background: var(--bg); padding: 1rem; display: flex; justify-content: center; border-bottom: 1px solid var(--hairline); }
+  .fig-img-wrap { background: var(--surface-page); padding: 1rem; display: flex; justify-content: center; border-bottom: 1px solid var(--border-subtle); }
   .fig-img-wrap img { max-width: 100%; height: auto; display: block; border-radius: 4px; }
   .fig-cap { padding: 1.1rem 1.35rem 1.4rem; }
-  .fig-cap .tag { font-family: 'JetBrains Mono'; font-size: .76rem; font-weight: 600; color: var(--accent-brand); display: block; margin-bottom: .35rem; letter-spacing: .02em; }
+  .fig-cap .tag { font-family: var(--font-mono); font-size: .76rem; font-weight: 600; color: var(--accent-600); display: block; margin-bottom: .35rem; letter-spacing: .02em; }
   .fig-cap .title { font-weight: 600; font-size: 1.02rem; margin: 0 0 .55rem; }
-  .fig-cap p { margin: 0; color: var(--ink-muted); font-size: .96rem; }
+  .fig-cap p { margin: 0; color: var(--ink-500); font-size: .96rem; }
 
   .fig-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
-  @media (max-width: 680px) { .fig-pair { grid-template-columns: 1fr; } }
+  @media (max-width: 640px) { .fig-pair { grid-template-columns: 1fr; } }
 
   .callout {
-    border-left: 3px solid var(--accent-down); background: var(--accent-down-soft);
-    padding: .9rem 1.1rem; border-radius: 0 6px 6px 0; margin: 1.25rem 0; font-size: .95rem; color: var(--ink);
+    border-left: 3px solid var(--data-down); background: var(--data-down-bg);
+    padding: .9rem 1.1rem; border-radius: 0 6px 6px 0; margin: 1.25rem 0; font-size: .95rem; color: var(--ink-900);
   }
-  .callout.warn { border-color: var(--accent-up); background: var(--accent-up-soft); }
-  .callout strong { font-family: 'JetBrains Mono'; font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; display: block; margin-bottom: .3rem; color: var(--ink-muted); }
+  .callout.warn { border-color: var(--data-up); background: var(--data-up-bg); }
+  .callout strong { font-family: var(--font-mono); font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; display: block; margin-bottom: .3rem; color: var(--ink-500); }
 
-  footer { max-width: 920px; margin: 0 clamp(1.25rem, 4vw, 4rem) 3rem; padding-top: 2rem; border-top: 1px solid var(--hairline); color: var(--ink-faint); font-family: 'JetBrains Mono'; font-size: .76rem; line-height: 1.7; }
+  .tour-foot { max-width: 920px; margin: 0 clamp(1.25rem, 4vw, 4rem) 3rem; }
+  .tour-foot .tour-foot-note { padding-top: 2rem; border-top: 1px solid var(--border-subtle); color: var(--ink-500); font-size: var(--fs-sm); line-height: var(--lh-prose); max-width: 68ch; }
+  .tour-foot .site-footer { margin-top: 28px; }
+
+  /* persistent return path — the tour opens in a new tab, so the browser's
+     back button is not a way home */
+  .tour-topbar {
+    position: sticky; top: 0; z-index: 5;
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    padding: .7rem clamp(1.25rem, 4vw, 4rem);
+    background: var(--surface-card); border-bottom: 1px solid var(--border-subtle);
+  }
+  .tour-topbar .tb-back { font-size: var(--fs-sm); font-weight: 500; color: var(--accent-700); text-decoration: none; }
+  .tour-topbar .tb-back:hover { text-decoration: underline; }
+  .tour-topbar .tb-stamp { font-family: var(--font-mono); font-size: var(--fs-micro); letter-spacing: .09em; color: var(--ink-label); }
+  @media (max-width: 640px) { .tour-topbar .tb-stamp { display: none; } }
 
   /* cobrand lockup + return path, added to the top of the rail */
-  .rail-cobrand { display: flex; flex-direction: column; gap: .5rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--rail-rule); }
+  .rail-cobrand { display: flex; flex-direction: column; gap: .5rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--brand-rule); }
   .rail-cobrand-row { display: flex; align-items: center; gap: .55rem; }
   .rail-cobrand-row svg { width: 22px; height: 22px; flex-shrink: 0; }
   .rail-cobrand-word { display: flex; flex-direction: column; gap: 1px; }
-  .rail-cobrand-word .l1 { font-size: .8rem; font-weight: 600; color: var(--rail-ink); line-height: 1.2; }
-  .rail-cobrand-word .l2 { font-family: 'JetBrains Mono'; font-size: .62rem; text-transform: uppercase; letter-spacing: .08em; color: var(--rail-ink-muted); line-height: 1.2; }
+  .rail-cobrand-word .l1 { font-size: .8rem; font-weight: 600; color: var(--brand-ink); line-height: 1.2; }
+  .rail-cobrand-word .l2 { font-family: var(--font-mono); font-size: var(--fs-micro); text-transform: uppercase; letter-spacing: .08em; color: var(--brand-ink-muted); line-height: 1.2; }
   .rail-cobrand-x { display: flex; align-items: center; gap: .5rem; padding-left: 2px; }
-  .rail-cobrand-x .rule { flex: 1; height: 1px; background: var(--rail-rule); max-width: 16px; }
-  .rail-cobrand-x span.mono { font-family: 'JetBrains Mono'; font-size: .68rem; color: var(--rail-x); }
+  .rail-cobrand-x .rule { flex: 1; height: 1px; background: var(--brand-rule); max-width: 16px; }
+  .rail-cobrand-x span.mono { font-family: var(--font-mono); font-size: var(--fs-micro); color: var(--brand-x); }
   .rail-cobrand-x img { height: 13px; width: auto; }
-  .rail-back { font-size: .78rem; color: var(--rail-ink-muted); text-decoration: none; display: inline-flex; align-items: center; gap: .4rem; }
-  .rail-back:hover, .rail-back:focus-visible { color: var(--rail-ink); }
-  .foot-back { color: var(--accent-brand); text-decoration: none; }
+  .rail-back { font-size: .78rem; color: var(--brand-ink-muted); text-decoration: none; display: inline-flex; align-items: center; gap: .4rem; }
+  .rail-back:hover, .rail-back:focus-visible { color: var(--brand-ink); }
+  .foot-back { color: var(--accent-600); text-decoration: none; }
   .foot-back:hover { text-decoration: underline; }
 </style>
 </head>
@@ -205,6 +174,10 @@
   </nav>
 
   <main>
+    <div class="tour-topbar">
+      <a class="tb-back" href="index.html#/data/figures">← Back to the workspace</a>
+      <span class="tb-stamp" data-release="caps"></span>
+    </div>
     <div class="intro">
       <span class="eyebrow">Deep dive · figure-by-figure walkthrough</span>
       <h1>A figure-by-figure trip through the Rosi-GIPR analysis</h1>
@@ -541,11 +514,12 @@
   </main>
 </div>
 
-<footer>
-  Prepared by Artemis Biolabs · companion deep dive to your client portal · every figure above is read directly from the delivered report's source figure set.<br>
-  Prepared for the Kusminski / Scherer Laboratory · Confidential · <a class="foot-back" href="index.html#/data/figures">← Back to your workspace</a>
-</footer>
+<div class="tour-foot">
+  <p class="tour-foot-note">A companion deep dive to your Artemis Biolabs portal. Every figure above is read directly from the delivered report's source figure set — nothing here is reconstructed from filenames. <a class="foot-back" href="index.html#/data/figures">← Back to your workspace</a></p>
+  <footer class="site-footer" data-site-footer></footer>
+</div>
 
+<script src="assets/release.js"></script>
 <script>
   if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     var io = new IntersectionObserver(function (entries) {
