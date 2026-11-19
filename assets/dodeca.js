@@ -127,10 +127,12 @@
   function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
   function lerp(a,b,t){ return a + (b-a)*t; }
 
+  // rad/s. The hero mark turns once about Y in ~48s — a pace you notice only
+  // if you look at it. No hover acceleration, no entrance sweep.
   var MODE_SPIN = {
-    hero:   { rx: 0.16,  ry: 0.115 },
-    glyph:  { rx: 0.085, ry: 0.060 },
-    cobrand:{ rx: 0.085, ry: 0.060 }
+    hero:   { rx: 0.0524, ry: 0.1309 },
+    glyph:  { rx: 0.042,  ry: 0.060 },
+    cobrand:{ rx: 0.042,  ry: 0.060 }
   };
 
   function create(canvas, opts){
@@ -145,9 +147,8 @@
 
     var ctx = canvas.getContext("2d");
     var angleX = Math.random()*Math.PI, angleY = Math.random()*Math.PI;
-    var spinMulCur = 1, spinMulTarget = 1;
+    var spinMulCur = 1;
     var tiltX = 0, tiltY = 0, tiltXTarget = 0, tiltYTarget = 0;
-    var boostUntil = 0;
     var cw=0, ch=0, dpr=1;
     var hoverNode = -1;
     var pointerLocal = null; // {x,y} in CSS px within canvas
@@ -157,8 +158,6 @@
     var numCarriers = mode === "hero" ? 4 : (mode === "glyph" ? 2 : 0);
     var entranceStart = performance.now();
     var entranceDur = 600;
-    var settling = false;
-    var settleStart = 0;
     var settleExtra = 0;
     var destroyed = false;
     var staticDrawn = false;
@@ -424,10 +423,9 @@
         hitTest();
         return;
       }
-      // spin multiplier easing
-      spinMulTarget = 1 + 1.6*prox;
-      if (now < boostUntil) spinMulTarget = Math.max(spinMulTarget, 2.2);
-      spinMulCur += (spinMulTarget - spinMulCur) * 0.08;
+      // Constant rate: the mark is an object that turns, not a logo that
+      // reacts. prox still eases because the tilt below reads it.
+      spinMulCur = 1;
       prox += (proxTarget - prox) * 0.06;
 
       holdMulCur += (holdMulTarget - holdMulCur) * 0.1;
@@ -442,15 +440,6 @@
       var mul = spinMulCur * holdMulCur;
       angleX += spinCfg.rx * dt * mul;
       angleY += spinCfg.ry * dt * mul;
-
-      if (settling){
-        var el = now - settleStart;
-        if (el < 900){
-          angleY += (Math.PI*2/ (900/1000)) * dt;
-        } else {
-          settling = false;
-        }
-      }
 
       carriers.forEach(function(car){
         car.t += 0.62 * mul * dt;
@@ -481,11 +470,14 @@
       }
     }
 
-    function hoverBoost(ms){ boostUntil = performance.now() + (ms||1400); }
-    function settle(){ settling = true; settleStart = performance.now(); entranceStart = performance.now(); staticDrawn=false; }
+    // Kept as part of the public shape of the instance, deliberately inert:
+    // the mark holds one rate whether or not it is being hovered or handed
+    // off to the workspace.
+    function hoverBoost(){ /* no acceleration on hover — see MODE_SPIN */ }
+    function settle(){ /* no exit sweep on entering the workspace */ }
 
-    // round 4 — unlock sequence hooks. Defensive no-ops under reduced motion;
-    // the unlock plate never depends on these for correctness.
+    // Defensive no-ops under reduced motion; nothing depends on these
+    // for correctness.
     function holdBreath(){
       if (reducedMotion) return;
       holdMulTarget = 0.25;

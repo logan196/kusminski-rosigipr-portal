@@ -6,6 +6,15 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Artemis Biolabs — Kusminski / Scherer Results Portal</title>
 <meta name="description" content="Private results portal: Rosiglitazone × GIPR-Adip adipose RNA-seq. Confidential — not indexed.">
+<meta name="author" content="Artemis Biolabs">
+<meta name="color-scheme" content="light">
+<!-- stops iOS Safari turning p-values and pool counts into tap-to-call links -->
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#0B1719">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32">
+<link rel="icon" href="favicon-16.png" sizes="16x16">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preload" href="assets/Inter.woff2" as="font" type="font/woff2">
 <link rel="preload" href="assets/JetBrainsMono-400.woff2" as="font" type="font/woff2">
 <link rel="stylesheet" href="assets/site.css">
@@ -24,12 +33,12 @@
       <div class="engagement-bar reveal" style="--i:0">
         <div class="eng-left"><span class="live-dot" aria-hidden="true"></span> Engagement active</div>
         <div class="eng-mid mono">PROJECT 1 OF 3 DELIVERED</div>
-        <div class="eng-right mono" id="eng-timestamp">LAST UPDATED 18 NOV 2026 · 11:14 CT</div>
+        <div class="eng-right mono" id="eng-timestamp" data-release="caps"></div>
       </div>
 
       <div id="cobrand-hero" class="cobrand reveal" style="--i:1">
         <canvas class="cobrand-weave" id="cobrand-hero-weave" aria-hidden="true"></canvas>
-        <canvas class="cobrand-mark" id="cobrand-hero-mark" role="img" aria-hidden="true"></canvas>
+        <canvas class="cobrand-mark" id="cobrand-hero-mark" aria-hidden="true"></canvas>
         <div class="cobrand-word">
           <span class="l1">Artemis Biolabs</span>
           <span class="l2">Computational genomics</span>
@@ -47,15 +56,15 @@
 
         <h1 class="welcome-h1 reveal" style="--i:3">Welcome back, Dr. Kusminski and Dr. Scherer.</h1>
 
-        <p class="welcome-project-line reveal" style="--i:4">Project 1 — Rosiglitazone × GIPR-Adip adipose RNA-seq <span class="status-pill live" style="font-size:11px;vertical-align:1px;">Delivered</span></p>
+        <p class="welcome-project-line reveal" style="--i:4">Project 1 — Rosiglitazone × GIPR-Adip adipose RNA-seq <span class="status-pill live inline">Delivered</span></p>
         <p class="welcome-paragraph reveal" style="--i:5">This is your live workspace for the Rosiglitazone–GIPR-Adip analysis — the same numbers as the report we delivered, but kept open, queryable, and maintained by us rather than frozen in a PDF. Everything here is the primary DESeq2 ~0 + group model; where the data don't support a story, we say so in plain language rather than burying it. Projects 2 and 3 are already set up and waiting on your raw data — we'll populate them here and email you the moment they land.</p>
 
-        <div id="helix-band-wrap" class="reveal" style="--i:6">
+        <div id="helix-band-wrap" class="reveal viz-stack" style="--i:6">
           <canvas id="helix-band" role="img" aria-label="Twelve pooled RNA-seq libraries drawn as a base-pair ladder; rung length tracks Gipr transgene expression per pool."></canvas>
-          <div class="helix-caption">▸ 12 pooled libraries · 4 groups × 3 pools · rung length = log10 Gipr TPM</div>
+          <div class="helix-caption">12 pooled libraries · 4 groups × 3 pools · rung length = log10 Gipr TPM</div>
         </div>
 
-        <div class="stat-strip reveal" style="--i:6">
+        <div class="stat-strip reveal" style="--i:7">
           <div class="stat-tile">
             <div class="stat-value mono" data-countup="12">0</div>
             <div class="stat-label">Pooled libraries</div>
@@ -73,15 +82,7 @@
           </div>
         </div>
 
-        <div id="volcano-strip-wrap" class="reveal" style="--i:7">
-          <div style="position:relative;">
-            <canvas id="volcano-strip" role="img" aria-label="Volcano plot of the genotype by rosiglitazone interaction results, with the 53 Tier A genes ringed."></canvas>
-            <div class="viz-tip mono" id="volcano-tip"></div>
-          </div>
-          <div class="strip-caption">▸ top 50 up + 50 down · genotype × rosiglitazone interaction · 53 tier A ringed</div>
-        </div>
-
-        <div class="pipeline-strip reveal" style="--i:7">
+        <div class="pipeline-strip reveal" style="--i:8">
           <div class="pl-rail">
             <div class="pl-node is-done">
               <span class="pl-dot">
@@ -106,19 +107,19 @@
           <p class="pl-micro">Scoped with you on 9 November 2026. Send the FASTQs whenever they're ready — turnaround is typically two to three weeks from receipt.</p>
         </div>
 
-        <div class="unlock-zone reveal" style="--i:8">
-          <button type="button" id="unlock-plate" class="unlock-plate" data-state="plain">
+        <div class="unlock-zone reveal" style="--i:9">
+          <button type="button" id="unlock-plate" class="unlock-plate">
             <span class="unlock-labels">
               <span class="unlock-label" id="unlock-label">Enter workspace</span>
             </span>
             <span class="unlock-arrow" aria-hidden="true">→</span>
           </button>
-          <div style="margin-top:14px;">
+          <div class="unlock-alt">
             <a href="#/data/tables/tierA" class="ghost-link" id="go-to-tables-link">Skip ahead to the gene tables →</a>
           </div>
         </div>
 
-        <div class="personal-note reveal" style="--i:9">
+        <div class="personal-note reveal" style="--i:11">
           <div class="pn-eyebrow">A NOTE FROM YOUR ANALYST</div>
           <div class="pn-body">
             <p>Dr. Kusminski, Dr. Scherer — two things I'd flag before you read anything else. The baseline genotype effect here is enormous and completely solid: <span class="mono">10,379</span> genes, reproducing the published GIPR-Adip signature at <span class="mono">r = 0.81</span> where both datasets have power. That result will hold.</p>
@@ -126,17 +127,17 @@
           </div>
           <div class="pn-sig">
             <svg viewBox="0 0 86 32" aria-hidden="true">
-              <path pathLength="100" d="M3 24c1-9 4-15 6-15s2 10 4 10 3-13 6-13 1 16 4 16 4-18 8-18 2 20 5 20 4-15 7-15c2 0 1 9 4 9s5-10 8-10 1 13 4 13 5-9 8-9 2 8 5 8 6-6 9-6 2 5 4 5"/>
+              <path d="M3 24c1-9 4-15 6-15s2 10 4 10 3-13 6-13 1 16 4 16 4-18 8-18 2 20 5 20 4-15 7-15c2 0 1 9 4 9s5-10 8-10 1 13 4 13 5-9 8-9 2 8 5 8 6-6 9-6 2 5 4 5"/>
             </svg>
-            <div class="pn-sig-cap">Logan Beharry · Artemis Biolabs · 18 November 2026</div>
+            <div class="pn-sig-cap">Logan Beharry · Artemis Biolabs</div>
           </div>
         </div>
 
-        <p class="meta-row reveal" style="--i:9">Prepared for the Kusminski / Scherer Laboratory by Logan Beharry, Artemis Biolabs · Maintained workspace, last updated 18 Nov 2026 · Confidential link — please don't forward outside the lab</p>
+        <p class="meta-row reveal" style="--i:12">Prepared for the Kusminski / Scherer Laboratory by Logan Beharry, Artemis Biolabs · Confidential link — please don't forward outside the lab</p>
       </div>
 
       <div class="hero-mark-col">
-        <div class="analyst-card reveal" style="--i:8">
+        <div class="analyst-card reveal" style="--i:10">
           <div class="ac-eyebrow">YOUR ANALYST</div>
           <div class="ac-row">
             <span class="ac-avatar" aria-hidden="true">LB</span>
@@ -152,11 +153,11 @@
           </div>
         </div>
         <div class="dodeca-wrap" id="hero-dodeca-wrap">
-          <canvas id="hero-dodeca" role="img" aria-label="Artemis Biolabs mark — a rotating wireframe dodecahedron whose 20 vertices are the top 20 Tier A candidate genes"></canvas>
+          <canvas id="hero-dodeca" role="img" aria-describedby="dodeca-sr-list" aria-label="Artemis Biolabs mark — a rotating wireframe dodecahedron whose 20 vertices are the top 20 Tier A candidate genes"></canvas>
           <div class="viz-tip mono" id="dodeca-tip"></div>
         </div>
         <div class="dodeca-caption mono">20 vertices = top 20 Tier A candidates</div>
-        <ul class="visually-hidden" id="dodeca-sr-list" aria-hidden="false"></ul>
+        <ul class="visually-hidden" id="dodeca-sr-list"></ul>
       </div>
 
     </div>
@@ -172,7 +173,7 @@
     <button type="button" id="cobrand-sidebar" class="cobrand" aria-label="Artemis Biolabs × UT Southwestern — back to welcome">
       <canvas class="cobrand-weave" id="cobrand-sidebar-weave" aria-hidden="true"></canvas>
       <div class="row1">
-        <canvas id="glyph-dodeca" role="img" aria-hidden="true"></canvas>
+        <canvas id="glyph-dodeca" aria-hidden="true"></canvas>
         <div class="cobrand-word"><span class="l1">Artemis Biolabs</span><span class="l2">Results portal</span></div>
       </div>
       <div class="hairline"><span class="x mono">×</span></div>
@@ -199,7 +200,7 @@
         </div></div>
 
         <button class="nav-tab" id="tab-data" role="tab" aria-selected="false" aria-controls="panel-data" data-section="data">
-          <span>Data</span><span class="count mono">29 figs</span>
+          <span>Data</span><span class="count mono">29</span>
         </button>
         <div class="sub-items" id="sub-data"><div class="sub-items-inner">
           <button class="sub-item" data-sub="tables">Gene tables</button>
@@ -208,7 +209,7 @@
         </div></div>
 
         <button class="nav-tab" id="tab-scope" role="tab" aria-selected="false" aria-controls="panel-scope" data-section="scope">
-          <span>Scope</span>
+          <span>Scope</span><span class="count mono">7</span>
         </button>
       </div>
     </div>
@@ -222,11 +223,11 @@
       <div class="glance-row"><span>Model</span><span class="v mono">~0 + group</span></div>
       <div class="glance-row"><span>FDR</span><span class="v mono">BH &lt; 0.05</span></div>
       <div id="compartment-bar"></div>
-      <div class="compartment-legend mono" id="compartment-legend">Tier A origin · — / — / — / —</div>
+      <div class="compartment-legend mono" id="compartment-legend"></div>
     </div>
 
     <div class="pipeline-card">
-      <div class="glance-title">▸ Your pipeline</div>
+      <div class="glance-title mono">▸ Your pipeline</div>
       <button type="button" class="pc-row is-done" data-open-project="1">
         <span>Project 1</span><span class="pc-glyph mono">✓</span>
       </button>
@@ -240,7 +241,7 @@
     </div>
 
     <div id="helix-rail-wrap">
-      <canvas id="helix-rail"></canvas>
+      <canvas id="helix-rail" aria-hidden="true"></canvas>
       <div class="helix-rail-label">12 libraries</div>
     </div>
   </aside>
@@ -254,9 +255,9 @@
       <div class="topbar-right">
         <div class="live-stamp" title="This workspace is maintained by Artemis Biolabs; Projects 2–3 will be added here.">
           <span class="live-dot" aria-hidden="true"></span>
-          <span class="ls-text mono">UPDATED 18 NOV 2026</span>
+          <span class="ls-text mono" data-release="caps"></span>
         </div>
-        <div id="cobrand-topbar" class="cobrand" title="Artemis Biolabs × UT Southwestern Medical Center" aria-hidden="true">
+        <div id="cobrand-topbar" class="cobrand" aria-hidden="true">
           <canvas id="cobrand-topbar-mark"></canvas>
           <span class="x mono">×</span>
           <img class="cobrand-utsw" src="assets/utsw_logo.svg" alt="">
@@ -267,14 +268,14 @@
             <div class="ap-head">
               <span class="ap-avatar" aria-hidden="true">LB</span>
               <span>
-                <span class="ap-name" style="display:block;">Logan Beharry</span>
+                <span class="ap-name">Logan Beharry</span>
                 <span class="ap-org">Artemis Biolabs · Computational genomics</span>
               </span>
             </div>
             <div class="ap-hr"></div>
             <div class="ap-row"><span class="ap-label mono">ENGAGEMENT</span><span class="ap-value">Kusminski / Scherer Laboratory, UT Southwestern</span></div>
             <div class="ap-row"><span class="ap-label mono">STATUS</span><span class="ap-value">Project 1 delivered · Projects 2–3 scoped</span></div>
-            <div class="ap-row" style="margin-bottom:0;"><span class="ap-label mono">THIS WORKSPACE</span><span class="ap-value">Maintained · last updated 18 Nov 2026</span></div>
+            <div class="ap-row ap-row-last"><span class="ap-label mono">THIS WORKSPACE</span><span class="ap-value" data-release="sentence"></span></div>
             <div class="ap-actions">
               <a class="ghost-link" href="mailto:loganbeharry@gmail.com?subject=Rosi-GIPR%20portal%20—%20question">Email Logan about a gene or contrast</a>
               <a class="ghost-link" href="mailto:loganbeharry@gmail.com?subject=Rosi-GIPR%20—%20additional%20analysis%20request">Ask for a re-run or a new contrast</a>
@@ -291,14 +292,9 @@
       <section class="panel is-active" id="panel-projects" role="tabpanel" aria-labelledby="tab-projects">
         <div class="content-inner">
           <div class="panel-header">
-            <canvas class="hairline-helix" data-hairline></canvas>
-            <div class="panel-header-row">
-              <div class="locus-chip mono">PRJ</div>
-              <div>
-                <h1 class="panel-h1">Projects</h1>
-                <div class="panel-sub">One project delivered, two scoped and queued. This list grows — it isn't a table of contents.</div>
-              </div>
-            </div>
+            <div class="panel-rule" aria-hidden="true"></div>
+            <h1 class="panel-h1">Projects</h1>
+            <div class="panel-sub">One project delivered, two scoped and queued. This list grows — it isn't a table of contents.</div>
           </div>
 
           <!-- project list view -->
@@ -313,15 +309,15 @@
               </article>
               <article class="project-card reveal" style="--i:1" data-open-project="2" tabindex="0" role="button" aria-label="Open Project 2">
                 <div>
-                  <div class="pc-title">Project 2</div>
-                  <div class="pc-sub">Scoped with you 9 Nov 2026 · we're holding capacity, send the FASTQs when ready</div>
+                  <div class="pc-title">Project 2 — additional RNA-Seq study</div>
+                  <div class="pc-sub">Outlined by Dr. Kusminski on 9 Nov 2026 · we're holding capacity, send the FASTQs when ready</div>
                 </div>
                 <span class="status-pill pending">Queued</span>
               </article>
               <article class="project-card reveal" style="--i:2" data-open-project="3" tabindex="0" role="button" aria-label="Open Project 3">
                 <div>
-                  <div class="pc-title">Project 3</div>
-                  <div class="pc-sub">Scoped with you 9 Nov 2026 · we're holding capacity, send the FASTQs when ready</div>
+                  <div class="pc-title">Project 3 — additional RNA-Seq study</div>
+                  <div class="pc-sub">Outlined by Dr. Kusminski on 9 Nov 2026 · we're holding capacity, send the FASTQs when ready</div>
                 </div>
                 <span class="status-pill pending">Queued</span>
               </article>
@@ -329,7 +325,7 @@
           </div>
 
           <!-- project 1 detail view -->
-          <div id="project1-view" style="display:none;">
+          <div id="project1-view" hidden>
             <div class="subtabs" role="tablist" aria-label="Project 1 sections">
               <button class="subtab" role="tab" aria-selected="true" data-p1tab="overview">Overview</button>
               <button class="subtab" role="tab" aria-selected="false" data-p1tab="methods">Methods</button>
@@ -340,7 +336,7 @@
 
             <div class="subpanel is-active" id="p1-overview" role="tabpanel">
               <h2 class="section-h2 reveal">How to read this project</h2>
-              <div class="card reveal">
+              <div class="card prose reveal">
                 <p>This project asked a single, focused question: does rosiglitazone act differently on subcutaneous white fat when GIPR is overexpressed in adipocytes than it does in wild-type fat? Twelve pooled subcutaneous white-fat libraries were sequenced across a complete two-by-two design — genotype (GIPR-Adip versus WT) crossed with treatment (rosiglitazone versus vehicle), three pools per group, all animals on two weeks of doxycycline high-fat diet. That design lets us separate three things that are easy to conflate: the baseline transcriptional effect of adipocyte GIPR overexpression, the transcriptional effect of rosiglitazone within each genotype on its own, and — the actual question of interest — the formal interaction, meaning the set of genes whose rosiglitazone response is genuinely different in GIPR-Adip fat from what the same drug does in WT fat. The headline result is that the baseline genotype effect is very large and dominates the dataset, while the drug-by-genotype interaction is real but a much smaller, secondary layer sitting on top of it. The analysis also tracked a specific mechanistic interest of the lab — GDF15 as a candidate appetite-suppressing secreted factor, and calcium-cycling genes as a candidate thermogenic route — and reports plainly where the data support those ideas and where they do not.</p>
               </div>
 
@@ -361,23 +357,23 @@
               <div class="glance-grid reveal" id="overview-glance-grid"></div>
 
               <h2 class="section-h2 reveal">The funnel: from genome-wide to shortlist</h2>
-              <div class="reveal">
+              <div class="reveal viz-stack">
                 <div id="funnel-rail"></div>
-                <div class="viz-tip mono" id="funnel-tip" style="position:absolute;"></div>
+                <div class="viz-tip mono" id="funnel-tip"></div>
               </div>
-              <p class="mono" style="font-size:11px;color:var(--ink-400);margin-top:8px;">10,379 → 861 → 53 → 20</p>
+              <p class="caption-mono">10,379 → 861 → 53 → 20</p>
 
               <h2 class="section-h2 reveal">Figure 3 — baseline and interaction volcanoes</h2>
-              <div class="card reveal">
-                <img src="figures/Fig03_volcano_C1_INT.png" alt="Volcano plots for the baseline genotype contrast (C1) and the genotype by rosiglitazone interaction, showing 10,379 and 861 significant genes respectively." loading="lazy" style="border-radius:8px;margin-bottom:10px;">
-                <p style="font-size:13px;color:var(--ink-500);">Figure 3. The baseline genotype contrast has 10,379 significant genes, and the interaction 861, led by Chst11, Tsku and Aldh1a1.</p>
-                <a href="figure-tour.html#act2" target="_blank" rel="noopener" class="ghost-link" style="display:inline-block;margin-top:10px;">See this figure discussed in the full walkthrough →</a>
+              <div class="card figure-card reveal">
+                <img src="figures/Fig03_volcano_C1_INT.png" alt="Volcano plots for the baseline genotype contrast (C1) and the genotype by rosiglitazone interaction, showing 10,379 and 861 significant genes respectively." loading="lazy">
+                <p class="figure-caption">Figure 3. The baseline genotype contrast has 10,379 significant genes, and the interaction 861, led by Chst11, Tsku and Aldh1a1.</p>
+                <a href="figure-tour.html#act2" target="_blank" rel="noopener" class="ghost-link card-link">See this figure discussed in the full walkthrough →</a>
               </div>
             </div>
 
             <div class="subpanel" id="p1-methods" role="tabpanel" hidden>
               <h2 class="section-h2 reveal">How we analyzed your data</h2>
-              <div class="card reveal">
+              <div class="card prose reveal">
                 <p>Design and pipeline. Twelve bulk RNA-seq libraries were analysed, each library a pool of animals rather than a single mouse: three WT-vehicle pools (2 mice per pool), three GIPR-Adip(GA)-vehicle pools (1 mouse per pool), three WT-rosiglitazone pools (3 mice per pool), and three GA-rosiglitazone pools (1-2 mice per pool). GIPR-Adip animals carry both the TRE-GIPR and adiponectin-rtTA transgenes; WT controls carry at most one of the two alone. All mice received two weeks of doxycycline high-fat diet, so doxycycline exposure is not a variable between groups. Pooling is important to how the results should be read: the pool, not the mouse, is the unit of replication, so each group has n = 3 independent units and within-group biological spread is partly averaged away inside each pool. Quality control, principal-component inspection, and reference-based cell-composition estimation were run before any differential testing, and the composition read-out is reported descriptively alongside the gene-level results rather than being used to redefine them.</p>
                 <p>Primary statistical model and sensitivity checks. The primary model is DESeq2 with the design ~0 + group, i.e. a single four-level group factor fitted without an intercept, from which every comparison is drawn as an explicit contrast: C1, GA-vehicle versus WT-vehicle (the baseline genotype effect); C2, rosiglitazone versus vehicle within WT; C3, rosiglitazone versus vehicle within GA; C4, GA versus WT on rosiglitazone; and the genotype x rosiglitazone interaction, defined as the rosiglitazone effect in GA fat minus the rosiglitazone effect in WT fat. Significance throughout is Benjamini-Hochberg adjusted p &lt; 0.05, and effect sizes are reported as log2 fold changes with 95% confidence intervals. Because the PCA showed that a subset of pools carries a stronger skeletal-muscle signal — an expected consequence of dissecting subcutaneous depots — several sensitivity analyses were run in parallel: a model adding a muscle-signature covariate, a composition-adjusted model, a voom/quality-weights alternative, subset refits, and leave-one-pool-out refits of each contrast. These exist to tell us which findings are fragile, and every gene-level table carries per-gene robustness flags from them. To be explicit: the muscle-covariate model is a secondary sensitivity check only. It is not the primary model, and the gene counts reported in the findings section come from the primary ~0 + group model.</p>
                 <p>Tier A classification and the published-data comparison. Candidate "GIPR-specific rosiglitazone" genes were filtered conservatively rather than ranked by p-value alone. To be called Tier A, a gene had to (i) reach significance in the formal genotype x rosiglitazone interaction test, (ii) show the clean directional pattern of a significant rosiglitazone response within GIPR-Adip fat with no significant rosiglitazone response in WT fat, and (iii) survive both the muscle-covariate and the composition-adjusted sensitivity refits. Every gene in the delivered Tier A list meets all three criteria and carries that same pattern label; twenty of them additionally carry a UniProt "secreted" annotation, which is why they are broken out separately as circulating-factor candidates. For external grounding, the baseline genotype contrast (C1) was compared gene-by-gene against the published baseline GIPR-Adip RNA-seq dataset (PMID 39642881): the two result tables were matched on gene identity, effect sizes were correlated across all shared genes (Pearson and Spearman), and directional agreement was then assessed within the subset of genes called significant in both datasets. This is a concordance check on the baseline genotype signature, not an external replication of the rosiglitazone or interaction results, which have no published counterpart.</p>
@@ -391,7 +387,7 @@
 
             <div class="subpanel" id="p1-findings" role="tabpanel" hidden>
               <h2 class="section-h2 reveal">Findings</h2>
-              <div class="card reveal">
+              <div class="card prose reveal">
                 <p>The baseline genotype effect (C1: GIPR-Adip vehicle versus WT vehicle) is the dominant signal in the dataset: 10,379 significant genes (5,109 up / 5,270 down). Adipocyte GIPR overexpression on doxycycline high-fat diet reshapes the subcutaneous white-fat transcriptome on a scale that is hard to overstate, and this is the single most robust result in the study.</p>
                 <p>Rosiglitazone alone behaves very differently in the two genotypes. In WT fat (C2) rosiglitazone moves 2,084 significant genes (939 up / 1,145 down). In GIPR-Adip fat (C3) the same treatment moves 747 significant genes (318 up / 429 down) — a markedly smaller transcriptional response. Read on its own, that difference is descriptive: it is a comparison of two separate within-genotype contrasts, not a formal interaction test, and the two genotypes also differ in how many mice contributed per pool.</p>
                 <p>The priority contrast you asked for, GIPR-Adip versus WT both on rosiglitazone (C4), returns 10,493 significant genes (5,156 up / 5,337 down). Critically, this is largely the same signal as the baseline genotype effect rather than a new drug-induced divergence: 81% of C4 genes (8,504 of 10,493) are also significant in C1, and effect sizes across the two contrasts correlate at r = 0.87. In other words, when you compare the genotypes on drug, what you are mostly seeing is the pre-existing genotype difference persisting through treatment.</p>
@@ -399,35 +395,35 @@
               </div>
 
               <h2 class="section-h2 reveal">Transgene validation and a fold-change correction</h2>
-              <div class="card reveal">
+              <div class="card prose reveal">
                 <p>Gipr induction was quantified directly from the per-pool expression values, restricted to the six GIPR-overexpressing pools and expressed relative to the WT mean of the same treatment arm. Across those six pools, induction ranges from 20.3-fold to 43.0-fold, with a vehicle-group mean of 34.1-fold and a rosiglitazone-group mean of 25.8-fold. These are the correct figures for the transgene; any wider range quoted elsewhere should be disregarded in favour of these per-pool values.</p>
               </div>
 
               <h2 class="section-h2 reveal">GDF15</h2>
-              <div class="card reveal">
+              <div class="card prose reveal">
                 <p>Gdf15 is strikingly elevated in GIPR-Adip fat at baseline — approximately 26-fold higher (log2FC 4.71, padj 1.6e-61), one of the most significant single-gene results in the study. Rosiglitazone then raises Gdf15 significantly within GIPR-Adip fat (log2FC 1.07, padj 2.3e-5) while the corresponding effect in WT fat does not reach significance (log2FC 0.68, padj 0.16). That pattern is suggestive, but the formal interaction test for Gdf15 is not significant (log2FC 0.40, padj 0.69). Stated plainly: these data do not demonstrate that rosiglitazone affects GDF15 differently depending on genotype. The attractive "GIPR-specific drug-driven GDF15 induction" reading is a hypothesis generated by this dataset and a well-motivated target for serum GDF15 measurement, not a finding established by it. The large baseline elevation, by contrast, is solid.</p>
               </div>
 
               <h2 class="section-h2 reveal">Calcium cycling</h2>
-              <div class="card reveal">
+              <div class="card prose reveal">
                 <p>The two calcium-handling genes of mechanistic interest do not point the same way. Atp2a2 (SERCA2) is modestly higher in GIPR-Adip fat (log2FC 0.30, padj 0.0098), consistent in direction with a calcium-cycling contribution. Ryr2, however, is significantly lower in GIPR-Adip fat (log2FC -1.77, padj 1.3e-4) — the opposite of the direction a beige-fat calcium-cycling model would predict. We are flagging this as an open, unresolved discrepancy rather than fitting it into a story.</p>
               </div>
 
               <h2 class="section-h2 reveal">External concordance</h2>
-              <div class="card reveal">
+              <div class="card prose reveal">
                 <p>Against the published baseline GIPR-Adip RNA-seq (PMID 39642881), 13,910 genes are shared between the two result tables. Across all shared genes the effect sizes correlate at Pearson r = 0.54 (Spearman rho = 0.56). Among the 3,268 genes called significant in both datasets, direction agrees 92.6% of the time and effect sizes correlate at r = 0.81, and 73% of the genes significant in the published dataset are also significant here. The baseline genotype signature therefore reproduces well where both datasets have power, with the weaker all-gene correlation reflecting the many low-signal genes where neither study is confident.</p>
-                <div class="table-outer" id="mount-concordance" style="margin-top:14px;"></div>
+                <div class="table-outer table-below" id="mount-concordance"></div>
               </div>
 
               <h2 class="section-h2 reveal">Energy metabolism block (glycolysis / PDH / TCA)</h2>
               <div class="card reveal">
-                <p style="margin-bottom:10px;">46 genes spanning glucose uptake, glycolysis, the PDH complex, and the TCA cycle were tested across all four primary contrasts. GIPR-Adip fat runs low on PDH and TCA genes at baseline, and rosiglitazone raises this block mainly in WT fat.</p>
+                <p class="p-tight">46 genes spanning glucose uptake, glycolysis, the PDH complex, and the TCA cycle were tested across all four primary contrasts. GIPR-Adip fat runs low on PDH and TCA genes at baseline, and rosiglitazone raises this block mainly in WT fat.</p>
                 <div class="table-outer" id="mount-energy"></div>
               </div>
 
               <h2 class="section-h2 reveal compartment-card">Tier A cellular origin</h2>
               <div class="card reveal compartment-card">
-                <p style="margin-bottom:0;">The 53 Tier A candidates are not drawn evenly from one cell type. Reference-based composition annotation assigns each gene a dominant compartment of origin:</p>
+                <p class="card-tight">The 53 Tier A candidates are not drawn evenly from one cell type. Reference-based composition annotation assigns each gene a dominant compartment of origin:</p>
                 <div class="bar-labeled" id="compartment-bar-labeled"></div>
                 <div class="compartment-key" id="compartment-key-labeled"></div>
               </div>
@@ -435,7 +431,7 @@
 
             <div class="subpanel" id="p1-caveats" role="tabpanel" hidden>
               <h2 class="section-h2 reveal">Caveats — read before citing a single gene</h2>
-              <div class="card reveal">
+              <div class="card prose reveal">
                 <p>What this analysis establishes, and what it does not, stated as plainly as we can.</p>
                 <p>Firmly supported: adipocyte GIPR overexpression on doxycycline high-fat diet produces a very large, highly reproducible remodelling of the subcutaneous white-fat transcriptome, it reproduces the published baseline GIPR-Adip signature where both datasets have power, and the transgene is robustly induced in all six GIPR-Adip pools.</p>
                 <p>A real but secondary layer: the genotype x rosiglitazone interaction is statistically present, but it is an order of magnitude smaller than the baseline genotype effect, and the priority C4 contrast is mostly the baseline genotype difference carried through treatment rather than a drug-created divergence. Any mechanistic claim about rosiglitazone acting through a GIPR-specific pathway rests on the 861-gene interaction set and the 53-gene Tier A short list, not on the ten-thousand-gene contrasts. Genotype separation in a figure is not by itself proof of a drug-specific mechanism.</p>
@@ -446,12 +442,18 @@
             </div>
           </div>
 
-          <!-- project 2 / 3 stub views -->
-          <div id="project2-view" style="display:none;">
-            <h2 class="section-h2 reveal">Project 2</h2>
+          <!-- Projects 2 and 3 — one shared panel. Both studies were outlined on
+               9 Nov 2026 and neither has a working title or data yet; two
+               separate panels would be the same two sentences twice. -->
+          <div id="projects-queued-view" hidden>
+            <h2 class="section-h2 reveal">Projects 2 and 3 — scoped, awaiting your data</h2>
             <div class="card reveal">
-              <p>Project 2 — an additional RNA-Seq study outlined by Dr. Kusminski on November 9, 2026. We've scoped this one with you and set it up here; it fills in as soon as the raw data reaches us.</p>
-              <p><span class="status-pill pending">Queued — we're ready when your data is</span></p>
+              <p>Project 2 — an additional RNA-Seq study outlined by Dr. Kusminski on November 9, 2026. Raw data has not yet been delivered to Artemis Biolabs. Status: Coming soon — awaiting data delivery.</p>
+              <p>Project 3 — an additional RNA-Seq study outlined by Dr. Kusminski on November 9, 2026. Raw data has not yet been delivered to Artemis Biolabs. Status: Coming soon — awaiting data delivery.</p>
+              <div class="pill-row">
+                <span class="status-pill pending">Queued</span>
+                <p>We're holding capacity for both. They'll be named and filled in here as soon as the raw data reaches us.</p>
+              </div>
             </div>
             <div class="next-steps-card reveal">
               <div class="nsc-eyebrow">WHAT HAPPENS NEXT</div>
@@ -460,25 +462,11 @@
                 <div class="nsc-step"><span class="nsc-idx mono">02</span><p>We run QC, PCA, and composition estimation and send you a one-page go/no-go read before any differential testing.</p></div>
                 <div class="nsc-step"><span class="nsc-idx mono">03</span><p>Full analysis, figure set, written report, and this panel fills in — typically two to three weeks from receipt.</p></div>
               </div>
-              <a href="mailto:loganbeharry@gmail.com?subject=Rosi-GIPR%20—%20start%20Project%202" class="ghost-link">Email Logan to start Project 2</a>
+              <a href="mailto:loganbeharry@gmail.com?subject=Rosi-GIPR%20—%20starting%20the%20next%20project" class="ghost-link">Email Logan to start the next project</a>
             </div>
           </div>
-          <div id="project3-view" style="display:none;">
-            <h2 class="section-h2 reveal">Project 3</h2>
-            <div class="card reveal">
-              <p>Project 3 — an additional RNA-Seq study outlined by Dr. Kusminski on November 9, 2026. We've scoped this one with you and set it up here; it fills in as soon as the raw data reaches us.</p>
-              <p><span class="status-pill pending">Queued — we're ready when your data is</span></p>
-            </div>
-            <div class="next-steps-card reveal">
-              <div class="nsc-eyebrow">WHAT HAPPENS NEXT</div>
-              <div class="nsc-steps">
-                <div class="nsc-step"><span class="nsc-idx mono">01</span><p>You upload raw FASTQs (or give us a GEO/SRA accession).</p></div>
-                <div class="nsc-step"><span class="nsc-idx mono">02</span><p>We run QC, PCA, and composition estimation and send you a one-page go/no-go read before any differential testing.</p></div>
-                <div class="nsc-step"><span class="nsc-idx mono">03</span><p>Full analysis, figure set, written report, and this panel fills in — typically two to three weeks from receipt.</p></div>
-              </div>
-              <a href="mailto:loganbeharry@gmail.com?subject=Rosi-GIPR%20—%20start%20Project%203" class="ghost-link">Email Logan to start Project 3</a>
-            </div>
-          </div>
+
+          <footer class="site-footer" data-site-footer></footer>
         </div>
       </section>
 
@@ -486,14 +474,9 @@
       <section class="panel" id="panel-data" role="tabpanel" aria-labelledby="tab-data" hidden>
         <div class="content-inner">
           <div class="panel-header">
-            <canvas class="hairline-helix" data-hairline></canvas>
-            <div class="panel-header-row">
-              <div class="locus-chip mono">DAT</div>
-              <div>
-                <h1 class="panel-h1">Data</h1>
-                <div class="panel-sub">Interactive gene tables and the full report figure set.</div>
-              </div>
-            </div>
+            <div class="panel-rule" aria-hidden="true"></div>
+            <h1 class="panel-h1">Data</h1>
+            <div class="panel-sub">Interactive gene tables and the full report figure set.</div>
           </div>
 
           <div class="subtabs" role="tablist" aria-label="Data sections" id="data-subtabs">
@@ -541,6 +524,8 @@
             </div>
             <div class="fig-grid" id="fig-grid-mount"></div>
           </div>
+
+          <footer class="site-footer" data-site-footer></footer>
         </div>
       </section>
 
@@ -548,61 +533,66 @@
       <section class="panel" id="panel-scope" role="tabpanel" aria-labelledby="tab-scope" hidden>
         <div class="content-inner">
           <div class="panel-header">
-            <canvas class="hairline-helix" data-hairline></canvas>
-            <div class="panel-header-row">
-              <div class="locus-chip mono">SCP</div>
-              <div>
-                <h1 class="panel-h1">Scope</h1>
-                <div class="panel-sub">Statistical methods, caveats, provenance, and confidentiality.</div>
-              </div>
-            </div>
+            <div class="panel-rule" aria-hidden="true"></div>
+            <h1 class="panel-h1">Scope</h1>
+            <div class="panel-sub">Statistical methods, caveats, provenance, and confidentiality.</div>
           </div>
 
           <div class="scope-layout">
-            <nav id="scope-toc" aria-label="Scope sections">
-              <div class="toc-label mono">▸ On this page</div>
-              <a href="#sec-model">Primary model</a>
-              <a href="#sec-sensitivity">Sensitivity checks</a>
-              <a href="#sec-proven">Tier A criteria</a>
-              <a href="#sec-provenance">Published concordance</a>
-              <a href="#sec-artifacts">Deliverable artifacts</a>
-              <a href="#sec-confidentiality">Confidentiality</a>
-              <a href="#sec-reading">How to cite</a>
-            </nav>
+            <details class="toc-details" id="scope-toc-details" open>
+              <summary>On this page</summary>
+              <nav id="scope-toc" aria-label="Scope sections">
+                <div class="toc-label mono">▸ On this page</div>
+                <a href="#sec-model">Primary model</a>
+                <a href="#sec-sensitivity">Sensitivity checks</a>
+                <a href="#sec-proven">Tier A criteria</a>
+                <a href="#sec-provenance">Published concordance</a>
+                <a href="#sec-artifacts">Deliverable artifacts</a>
+                <a href="#sec-confidentiality">Confidentiality</a>
+                <a href="#sec-reading">How to cite</a>
+              </nav>
+            </details>
             <div>
               <section class="scope-section reveal" id="sec-model">
                 <h2 class="section-h2">Primary model</h2>
-                <div class="card"><p>The primary model is DESeq2 with the design ~0 + group — a single four-level group factor fitted without an intercept — from which every comparison (C1, C2, C3, C4, and the genotype × rosiglitazone interaction) is drawn as an explicit contrast. Significance throughout is Benjamini-Hochberg adjusted p &lt; 0.05, with effect sizes reported as log2 fold changes and 95% confidence intervals. All reported counts in this portal come from this primary model.</p></div>
+                <div class="card prose"><p>The primary model is DESeq2 with the design ~0 + group — a single four-level group factor fitted without an intercept — from which every comparison (C1, C2, C3, C4, and the genotype × rosiglitazone interaction) is drawn as an explicit contrast. Significance throughout is Benjamini-Hochberg adjusted p &lt; 0.05, with effect sizes reported as log2 fold changes and 95% confidence intervals. All reported counts in this portal come from this primary model.</p></div>
               </section>
               <section class="scope-section reveal" id="sec-sensitivity">
                 <h2 class="section-h2">Sensitivity checks</h2>
-                <div class="card"><p>Because a subset of pools carries a stronger skeletal-muscle signal, several sensitivity analyses were run in parallel: a model adding a muscle-signature covariate, a composition-adjusted model, a voom/quality-weights alternative, subset refits, and leave-one-pool-out refits of each contrast. These exist to identify which findings are fragile; every gene-level table carries per-gene robustness flags from them. The muscle-covariate model is a secondary check only — it is not the primary model.</p></div>
+                <div class="card prose"><p>Because a subset of pools carries a stronger skeletal-muscle signal, several sensitivity analyses were run in parallel: a model adding a muscle-signature covariate, a composition-adjusted model, a voom/quality-weights alternative, subset refits, and leave-one-pool-out refits of each contrast. These exist to identify which findings are fragile; every gene-level table carries per-gene robustness flags from them. The muscle-covariate model is a secondary check only — it is not the primary model.</p></div>
               </section>
               <section class="scope-section reveal" id="sec-proven">
                 <h2 class="section-h2">Tier A criteria</h2>
-                <div class="card"><p>To be called Tier A, a gene had to (i) reach significance in the formal genotype × rosiglitazone interaction test, (ii) show a significant rosiglitazone response within GIPR-Adip fat with no significant rosiglitazone response in WT fat, and (iii) survive both the muscle-covariate and composition-adjusted sensitivity refits. All 53 Tier A genes meet all three criteria; 20 of them additionally carry a UniProt secreted annotation.</p></div>
+                <div class="card prose"><p>To be called Tier A, a gene had to (i) reach significance in the formal genotype × rosiglitazone interaction test, (ii) show a significant rosiglitazone response within GIPR-Adip fat with no significant rosiglitazone response in WT fat, and (iii) survive both the muscle-covariate and composition-adjusted sensitivity refits. All 53 Tier A genes meet all three criteria; 20 of them additionally carry a UniProt secreted annotation.</p></div>
               </section>
               <section class="scope-section reveal" id="sec-provenance">
                 <h2 class="section-h2">Published concordance</h2>
-                <div class="card"><p>The baseline genotype contrast (C1) was compared gene-by-gene against the published baseline GIPR-Adip RNA-seq dataset (PMID 39642881). This is a concordance check on the baseline genotype signature only — it is not an external replication of the rosiglitazone or interaction results, which have no published counterpart.</p></div>
+                <div class="card prose"><p>The baseline genotype contrast (C1) was compared gene-by-gene against the published baseline GIPR-Adip RNA-seq dataset (PMID 39642881). This is a concordance check on the baseline genotype signature only — it is not an external replication of the rosiglitazone or interaction results, which have no published counterpart.</p></div>
               </section>
               <section class="scope-section reveal" id="sec-artifacts">
                 <h2 class="section-h2">Deliverable artifacts</h2>
-                <div class="card"><p>This portal surfaces the approved JSON subsets (Tier A 53, Top50 C4 / interaction, secreted candidates, per-pool markers, energy pathways, published concordance, DE model summary) and the 29 report/supplementary figure PNGs delivered alongside the written PDF report. The full gene-level result tables for every contrast, at every gene, exist only in the delivered Excel workbooks and the private source repository — not in this public explorer.</p></div>
+                <div class="card prose"><p>This portal surfaces the approved JSON subsets (Tier A 53, Top50 C4 / interaction, secreted candidates, per-pool markers, energy pathways, published concordance, DE model summary) and the 29 report/supplementary figure PNGs delivered alongside the written PDF report. The full gene-level result tables for every contrast, at every gene, exist only in the delivered Excel workbooks and the private source repository — not in this public explorer.</p></div>
               </section>
               <section class="scope-section reveal" id="sec-confidentiality">
                 <h2 class="section-h2">Confidentiality</h2>
-                <div class="card confidentiality-card">
-                  <canvas id="scope-mark-static" role="img" aria-label="Artemis Biolabs static mark" aria-hidden="true"></canvas>
+                <div class="card prose confidentiality-card">
+                  <canvas id="scope-mark-static" aria-hidden="true"></canvas>
                   <div>
-                    <p>This page is served with <code class="mono">&lt;meta name="robots" content="noindex,nofollow"&gt;</code> and a sibling <code class="mono">robots.txt</code> disallowing all crawling. There is no login because the link itself is the access control — treat the URL as confidential and do not forward it outside the collaborating lab. No data is transmitted to any backend; this page performs no network calls and keeps no analytics.</p>
-                    <p>There is no Touch ID prompt, password, or any other authentication step anywhere on this page. The confidential link is the only access control, so treat the URL as the credential.</p>
+                    <p>This page is served with <code class="mono">&lt;meta name="robots" content="noindex,nofollow"&gt;</code> and a sibling <code class="mono">robots.txt</code> disallowing all crawling. No data is transmitted to any backend; this page performs no network calls and keeps no analytics.</p>
+                    <p>Access is controlled by the confidential link itself. There is no account, no password, and no sign-in step — treat the URL as the credential and do not forward it outside the collaborating lab.</p>
                   </div>
+                </div>
+                <div class="card doc-control">
+                  <div class="dc-title mono">▸ Document control</div>
+                  <div class="drawer-field"><span class="df-label">Release</span><span class="df-val mono" data-release="caps"></span></div>
+                  <div class="drawer-field"><span class="df-label">Revision date</span><span class="df-val mono" data-release="date"></span></div>
+                  <div class="drawer-field"><span class="df-label">Primary model</span><span class="df-val mono" data-release="model"></span></div>
+                  <div class="drawer-field"><span class="df-label">Record of record</span><span class="df-val">Delivered Artemis Biolabs PDF report</span></div>
                 </div>
               </section>
               <section class="scope-section reveal" id="sec-reading">
                 <h2 class="section-h2">How to cite</h2>
-                <div class="card"><p>This portal mirrors the delivered Artemis Biolabs PDF report for Project 1; every number shown here should match that report exactly, and the report remains the citable record of record.</p></div>
+                <div class="card prose"><p>This portal mirrors the delivered Artemis Biolabs PDF report for Project 1; every number shown here should match that report exactly, and the report remains the citable record of record.</p></div>
               </section>
 
               <div id="cobrand-footer" class="cobrand reveal">
@@ -612,7 +602,8 @@
                 <div class="cobrand-div"><span class="rule"></span><span class="x mono">×</span><span class="rule"></span></div>
                 <img class="cobrand-utsw" src="assets/utsw_logo.svg" alt="UT Southwestern Medical Center">
               </div>
-              <p class="footer-line">Artemis Biolabs · maintained for the Kusminski / Scherer Laboratory · last updated 18 November 2026 · Confidential</p>
+
+              <footer class="site-footer" data-site-footer></footer>
             </div>
           </div>
         </div>
@@ -638,12 +629,21 @@
   <div class="lb-counter mono" id="lb-counter"></div>
 </div>
 
-<noscript><img src="assets/artemis_mark.svg" alt="Artemis Biolabs" style="width:80px;margin:40px auto;display:block;"></noscript>
+<noscript>
+  <div class="noscript-panel">
+    <img src="assets/artemis_mark.svg" alt="Artemis Biolabs">
+    <h1>Artemis Biolabs — Kusminski / Scherer results portal</h1>
+    <p>This is the private results workspace for the Rosiglitazone × GIPR-Adip adipose RNA-seq analysis, prepared for the Kusminski / Scherer Laboratory at UT Southwestern.</p>
+    <p>The interactive gene tables, the figure gallery and the figure tour all run in the browser, so the portal needs JavaScript enabled to show them. Everything stays local to your browser — there is no backend, no login and no analytics.</p>
+    <p>If you'd rather read the delivered PDF report, or want JavaScript-free copies of any table, email <a href="mailto:loganbeharry@gmail.com">loganbeharry@gmail.com</a> and I'll send them over — replies within one business day.</p>
+    <p>— Logan Beharry, Analyst of record, Artemis Biolabs</p>
+  </div>
+</noscript>
 
+<script src="assets/release.js"></script>
 <script src="assets/embedded-data.js"></script>
 <script src="assets/dodeca.js"></script>
 <script src="assets/helix.js"></script>
-<script src="assets/strips.js"></script>
 <script src="assets/app.js"></script>
 </body>
 </html>

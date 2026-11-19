@@ -1,7 +1,8 @@
 /* ===========================================================================
    ArtemisHelix — the 12-pool base-pair ladder, bound to real per-pool Gipr TPM.
-   Variants: band (92px, caption+tooltip), rail (28px compact), hairline
-   (10px panel-header rule), weave (lockup background drift).
+   Variants: band (92px, caption+tooltip), rail (28px compact), weave
+   (lockup background drift — animated in the hero only, painted once in the
+   sidebar and footer lockups).
    Driven externally by window.ArtemisRAF; this file exposes mount() only.
    =========================================================================== */
 (function(){
@@ -197,7 +198,17 @@
       canvas.removeEventListener("pointerleave", onLeave);
     }
 
-    return { tick: tick, reveal: reveal, destroy: destroy, canvas: canvas };
+    // One-shot render for the placements that are deliberately still: the
+    // sidebar and footer lockups paint once instead of holding a RAF slot.
+    function paintStatic(){
+      if (destroyed) return;
+      resize(); // re-measure first: these canvases are often mounted hidden
+      revealT = 1;
+      draw(performance.now());
+      staticDrawn = true;
+    }
+
+    return { tick: tick, reveal: reveal, paintStatic: paintStatic, destroy: destroy, canvas: canvas };
   }
 
   window.ArtemisHelix = { mount: mount };

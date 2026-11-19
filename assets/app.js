@@ -1,7 +1,9 @@
 /* ===========================================================================
-   Artemis Biolabs — Kusminski / Scherer portal — app.js (round 3)
+   Artemis Biolabs — Kusminski / Scherer portal — app.js
    Single RAF ticker, single reveal-observer factory, gene explorer, nav
-   routing, figure gallery, cobrand/dodeca/helix/volcano wiring.
+   routing, figure gallery, cobrand/dodeca/helix wiring, release stamp.
+   At rest, the only animated canvases are the hero weave and the hero
+   dodecahedron, and both live on the welcome layer.
    =========================================================================== */
 (function(){
   "use strict";
@@ -130,6 +132,16 @@
 
   var revealWelcome, revealMain;
 
+  // Under reduced motion the count-up never runs, so the numbers are written
+  // in full up front rather than sitting at their "0" placeholder until an
+  // observer happens to fire.
+  function settleCountUps(){
+    if (!reducedMotion) return;
+    $$("[data-countup]").forEach(function(el){
+      el.textContent = fmtNum(parseInt(el.getAttribute("data-countup"), 10));
+    });
+  }
+
   // =========================================================================
   // DATA DERIVATIONS (everything computed at runtime, never hardcoded)
   // =========================================================================
@@ -194,8 +206,14 @@
     var staticCanvas = $("#scope-mark-static");
     if (staticCanvas){
       staticDodeca = ArtemisDodeca.create(staticCanvas, { mode: "static" });
-      // draw a single frame; no RAF registration (true "static" mode)
-      staticDodeca.tick(0.016, performance.now());
+      // One frame, no RAF slot. It mounts inside the hidden Scope panel, so
+      // it is redrawn whenever its box actually gets a size.
+      var drawStatic = function(){ staticDodeca.tick(0.016, performance.now()); };
+      drawStatic();
+      window.addEventListener("resize", function(){ setTimeout(drawStatic, 100); });
+      if (window.ResizeObserver){
+        new ResizeObserver(function(){ drawStatic(); }).observe(staticCanvas);
+      }
     }
 
     // sidebar lockup hover boost
@@ -210,11 +228,10 @@
   function mountHelixInstances(){
     var perpool = D.perpool || [];
     var band = $("#helix-band");
-    var bandTip = $("#volcano-tip"); // placeholder; real tip below
+    // the band's own tooltip; its wrapper carries .viz-stack for positioning
     var helixTip = document.createElement("div");
     helixTip.className = "viz-tip mono";
     if (band && band.parentElement){
-      band.parentElement.style.position = "relative";
       band.parentElement.appendChild(helixTip);
       var bandInst = ArtemisHelix.mount(band, { variant:"band", perpool: perpool, tipEl: helixTip });
       ArtemisRAF.register(bandInst.tick, { fps: 30, canvas: band });
@@ -234,38 +251,39 @@
       railInst.reveal();
       ArtemisRAF.register(railInst.tick, { fps: 30, canvas: rail });
     }
-    $$(".hairline-helix").forEach(function(hc){
-      var inst = ArtemisHelix.mount(hc, { variant:"hairline", perpool: perpool });
-      inst.reveal();
-      ArtemisRAF.register(inst.tick, { fps: 30, canvas: hc });
-    });
-    ["#cobrand-sidebar-weave","#cobrand-hero-weave","#cobrand-footer-weave"].forEach(function(sel){
+    // The hero lockup is the one weave that moves — it is the arrival moment.
+    var heroWeave = $("#cobrand-hero-weave");
+    if (heroWeave){
+      var heroWeaveInst = ArtemisHelix.mount(heroWeave, { variant:"weave", perpool: perpool, dark:true });
+      heroWeaveInst.reveal();
+      ArtemisRAF.register(heroWeaveInst.tick, { fps: 30, canvas: heroWeave });
+    }
+    // Sidebar and footer lockups paint once and then hold still: an
+    // established firm's mark does not shimmer in four places at once.
+    var staticWeaves = [];
+    ["#cobrand-sidebar-weave","#cobrand-footer-weave"].forEach(function(sel){
       var weave = $(sel);
       if (!weave) return;
-      var weaveInst = ArtemisHelix.mount(weave, { variant:"weave", perpool: perpool, dark:true });
-      weaveInst.reveal();
-      ArtemisRAF.register(weaveInst.tick, { fps: 30, canvas: weave });
+      var inst = ArtemisHelix.mount(weave, { variant:"weave", perpool: perpool, dark:true });
+      inst.paintStatic();
+      staticWeaves.push(inst);
     });
-  }
-
-  function mountVolcanoStrip(){
-    var canvas = $("#volcano-strip");
-    if (!canvas) return;
-    var tip = $("#volcano-tip");
-    var inst = ArtemisStrips.mountVolcano(canvas, {
-      top50_int: D.top50_int || [],
-      tierA: tierA,
-      tipEl: tip,
-      onPointClick: function(gene){ navigateToGene(gene); }
-    });
-    ArtemisRAF.register(inst.tick, { fps: 30, canvas: canvas });
-    var wrap = $("#volcano-strip-wrap");
-    if (wrap){
-      var mo = new MutationObserver(function(){
-        if (wrap.classList.contains("is-in")) { inst.reveal(); mo.disconnect(); }
-      });
-      mo.observe(wrap, { attributes:true, attributeFilter:["class"] });
-      if (wrap.classList.contains("is-in")) inst.reveal();
+    if (staticWeaves.length){
+      // These mount inside containers that are display:none at load (the app
+      // shell, the Scope panel), so they are repainted whenever their box
+      // actually changes size rather than on a timer.
+      var repaintTimer = null;
+      var schedulePaint = function(){
+        clearTimeout(repaintTimer);
+        repaintTimer = setTimeout(function(){
+          staticWeaves.forEach(function(w){ w.paintStatic(); });
+        }, 100);
+      };
+      window.addEventListener("resize", schedulePaint);
+      if (window.ResizeObserver){
+        var ro = new ResizeObserver(schedulePaint);
+        staticWeaves.forEach(function(w){ ro.observe(w.canvas); });
+      }
     }
   }
 
@@ -297,7 +315,12 @@
       });
     }
     if (legend){
-      legend.textContent = "Tier A origin · " + COMPARTMENT_ORDER.map(function(c){ return compartmentTally[c]||0; }).join(" / ");
+      // rendered only once the real counts exist — no "— / — / — / —" state
+      if (tierA.length){
+        legend.textContent = "Tier A origin · " + COMPARTMENT_ORDER.map(function(c){ return compartmentTally[c]||0; }).join(" / ");
+      } else {
+        legend.textContent = "";
+      }
     }
     var labeled = $("#compartment-bar-labeled");
     var key = $("#compartment-key-labeled");
@@ -407,7 +430,7 @@
       '</tr></thead><tbody>';
     rows.forEach(function(r){
       html += "<tr>" +
-        "<td style=\"font-family:var(--font-sans);font-weight:600;color:var(--ink-900);\">" + (labelMap[r.contrast]||r.contrast) + "</td>" +
+        "<td class=\"cell-label\">" + (labelMap[r.contrast]||r.contrast) + "</td>" +
         "<td data-countup-cell=\"" + r.M0_primary_padj05 + "\">" + fmtNum(r.M0_primary_padj05) + "</td>" +
         "<td>" + fmtNum(r.M0_up) + "</td>" +
         "<td>" + fmtNum(r.M0_down) + "</td>" +
@@ -427,7 +450,7 @@
       var v = r.value;
       var disp = (typeof v === "number" && v % 1 !== 0) ? v.toFixed(3) : fmtNum(v);
       if (/%\)/i.test(r.metric) === false && /\(%\)/i.test(r.metric)) disp = v + "%";
-      html += "<tr><td style=\"font-family:var(--font-sans);color:var(--ink-700);\">" + r.metric + "</td><td>" + disp + (/\(%\)/i.test(r.metric)?"%":"") + "</td></tr>";
+      html += "<tr><td class=\"cell-text\">" + r.metric + "</td><td>" + disp + (/\(%\)/i.test(r.metric)?"%":"") + "</td></tr>";
     });
     html += "</tbody></table>";
     mount.innerHTML = html;
@@ -440,8 +463,8 @@
     var html = '<table class="gene-table"><thead><tr><th>Block</th><th>Gene</th><th>C1</th><th>C1 padj</th><th>C2</th><th>C2 padj</th><th>C3</th><th>C3 padj</th><th>INT</th><th>INT padj</th></tr></thead><tbody>';
     rows.forEach(function(r){
       html += "<tr>" +
-        "<td style=\"font-family:var(--font-sans);color:var(--ink-500);font-size:12px;\">" + r.block + "</td>" +
-        "<td style=\"font-family:var(--font-sans);font-weight:600;color:var(--ink-900);\">" + r.gene + "</td>" +
+        "<td class=\"cell-block\">" + r.block + "</td>" +
+        "<td class=\"cell-label\">" + r.gene + "</td>" +
         fcCellsPlain(r.C1, r.C1_padj) + fcCellsPlain(r.C2, r.C2_padj) + fcCellsPlain(r.C3, r.C3_padj) + fcCellsPlain(r.INT, r.INT_padj) +
         "</tr>";
     });
@@ -615,7 +638,7 @@
 
     var tbody;
     if (!rows.length){
-      tbody = "<tbody><tr><td colspan=\""+ds.columns.length+"\"><div class=\"empty-state\">No rows match “"+escapeHtml(explorerState.search)+"”.</div></td></tr></tbody>";
+      tbody = "<tbody><tr><td colspan=\""+ds.columns.length+"\">" + emptyPanelHtml(ds) + "</td></tr></tbody>";
     } else {
       tbody = "<tbody>" + rows.map(function(r){
         return "<tr>" + ds.columns.map(function(c){
@@ -653,6 +676,24 @@
       countUp(counter, rows.length, 300);
       setTimeout(function(){ counter.textContent = fmtNum(rows.length) + " of " + fmtNum(ds.rows.length) + " rows"; }, 320);
     }
+  }
+
+  // A gene that isn't here usually isn't missing — it just isn't in the
+  // approved subset this explorer carries. Say so where the user hits it.
+  function emptyPanelHtml(ds){
+    var q = escapeHtml(explorerState.search);
+    return '<div class="empty-panel">' +
+      '<div class="ep-title">No gene matching “' + q + '” in ' + ds.label + '</div>' +
+      '<p>This explorer carries the approved JSON subsets delivered with your report — ' +
+      'Tier A 53, the Top-50 C4 and interaction lists, the secreted candidates, the ' +
+      'per-pool markers and the energy-pathway block. It is not the full gene-level table.</p>' +
+      '<p>The complete per-gene results for every contrast live in the delivered Excel ' +
+      'workbooks, which remain the record alongside the PDF report. Try another dataset ' +
+      'above, or email me and I\'ll pull the gene out of the full tables for you.</p>' +
+      '<div class="ep-actions">' +
+      '<a class="ghost-link" href="mailto:loganbeharry@gmail.com?subject=Rosi-GIPR%20—%20gene%20lookup%20request">Ask Logan for this gene</a>' +
+      '<a class="ghost-link" href="#/scope">Read what this explorer holds →</a>' +
+      '</div></div>';
   }
 
   function wireTableEvents(mount, ds){
@@ -715,6 +756,60 @@
     function flashBtn(btn){ var orig = btn.textContent; btn.textContent="Copied ✓"; setTimeout(function(){ btn.textContent = orig; }, 1200); }
   }
 
+  // =========================================================================
+  // DIALOG PLUMBING — both #row-drawer and #lightbox declare aria-modal, so
+  // both owe the keyboard three things: a locked page that doesn't shift, a
+  // Tab cycle bounded by the dialog, and focus handed back to whatever
+  // opened them.
+  // =========================================================================
+  var FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select,textarea,[tabindex]:not([tabindex="-1"])';
+  var openDialogs = [];
+
+  function focusablesIn(el){
+    return $$(FOCUSABLE, el).filter(function(n){
+      return n.offsetParent !== null || n === document.activeElement;
+    });
+  }
+
+  function lockScroll(){ document.body.classList.add("is-locked"); }
+  function unlockScroll(){
+    // only unlock once the last dialog has closed
+    if (!openDialogs.length) document.body.classList.remove("is-locked");
+  }
+
+  function openDialog(el, firstFocus){
+    openDialogs.push({ el: el, invoker: document.activeElement });
+    lockScroll();
+    if (firstFocus) firstFocus.focus();
+  }
+
+  function closeDialog(el){
+    for (var i = openDialogs.length - 1; i >= 0; i--){
+      if (openDialogs[i].el === el){
+        var invoker = openDialogs[i].invoker;
+        openDialogs.splice(i, 1);
+        unlockScroll();
+        if (invoker && document.contains(invoker) && invoker.focus) invoker.focus();
+        return;
+      }
+    }
+    unlockScroll();
+  }
+
+  function trapTab(e){
+    if (e.key !== "Tab" || !openDialogs.length) return;
+    var el = openDialogs[openDialogs.length - 1].el;
+    var nodes = focusablesIn(el);
+    if (!nodes.length){ e.preventDefault(); el.focus(); return; }
+    var first = nodes[0], last = nodes[nodes.length - 1];
+    if (e.shiftKey && (document.activeElement === first || !el.contains(document.activeElement))){
+      e.preventDefault(); last.focus();
+    } else if (!e.shiftKey && (document.activeElement === last || !el.contains(document.activeElement))){
+      e.preventDefault(); first.focus();
+    }
+  }
+  document.addEventListener("keydown", trapTab, true);
+
   // ---- gene detail drawer ----
   var LABEL_MAP = {
     gene_id:"Ensembl ID", description:"Description", rank:"Rank", tier:"Tier", pattern:"Pattern",
@@ -772,7 +867,7 @@
       desc +
       '<div class="drawer-section-title mono">▸ Values</div>' +
       fieldsHtml +
-      (otherLinks ? '<div class="drawer-findrow"><div class="drawer-section-title mono" style="margin-top:0;">▸ Find this gene in other tables</div>'+otherLinks+'</div>' : "");
+      (otherLinks ? '<div class="drawer-findrow"><div class="drawer-section-title mono dst-flush">▸ Find this gene in other tables</div>'+otherLinks+'</div>' : "");
 
     $$("[data-goto-dataset]", content).forEach(function(a){
       a.addEventListener("click", function(e){
@@ -788,15 +883,15 @@
 
     $("#row-drawer-scrim").classList.add("show");
     $("#row-drawer").classList.add("show");
-    document.body.style.overflow = "hidden";
-    $("#drawer-close-btn").focus();
+    openDialog($("#row-drawer"), $("#drawer-close-btn"));
   }
   function closeDrawer(){
     var d = $("#row-drawer");
+    if (!d.classList.contains("show")) return;
     d.classList.add("closing");
     d.classList.remove("show");
     $("#row-drawer-scrim").classList.remove("show");
-    document.body.style.overflow = "";
+    closeDialog(d);
     setTimeout(function(){ d.classList.remove("closing"); }, 190);
   }
 
@@ -856,8 +951,7 @@
     lbState.list = list; lbState.idx = idx;
     renderLightbox();
     $("#lightbox").classList.add("show");
-    document.body.style.overflow = "hidden";
-    $("#lb-close-btn").focus();
+    openDialog($("#lightbox"), $("#lb-close-btn"));
   }
   function renderLightbox(){
     var f = lbState.list[lbState.idx];
@@ -871,8 +965,10 @@
     $("#lb-counter").textContent = (lbState.idx+1) + " / " + lbState.list.length;
   }
   function closeLightbox(){
-    $("#lightbox").classList.remove("show");
-    document.body.style.overflow = "";
+    var lb = $("#lightbox");
+    if (!lb.classList.contains("show")) return;
+    lb.classList.remove("show");
+    closeDialog(lb);
   }
   function lbNav(delta){
     lbState.idx = (lbState.idx + delta + lbState.list.length) % lbState.list.length;
@@ -985,10 +1081,11 @@
 
   function openProject(n){
     currentProjectsView = n===1?"p1":n===2?"p2":"p3";
-    $("#projects-list-view").style.display = "none";
-    $("#project1-view").style.display = n===1 ? "block" : "none";
-    $("#project2-view").style.display = n===2 ? "block" : "none";
-    $("#project3-view").style.display = n===3 ? "block" : "none";
+    $("#projects-list-view").hidden = true;
+    $("#project1-view").hidden = n !== 1;
+    // Projects 2 and 3 share one honest panel: both were scoped on the same
+    // day, neither has a working title or data yet.
+    $("#projects-queued-view").hidden = n === 1;
     if (n===1) switchP1Tab(currentP1Tab, false);
     else syncSidebarSubItem(n===2 ? "project2" : "project3");
     updateBreadcrumbForState();
@@ -1006,10 +1103,9 @@
 
   function backToProjectsList(){
     currentProjectsView = "list";
-    $("#projects-list-view").style.display = "block";
-    $("#project1-view").style.display = "none";
-    $("#project2-view").style.display = "none";
-    $("#project3-view").style.display = "none";
+    $("#projects-list-view").hidden = false;
+    $("#project1-view").hidden = true;
+    $("#projects-queued-view").hidden = true;
     updateBreadcrumbForState();
   }
 
@@ -1148,8 +1244,10 @@
 
   // =========================================================================
   // ENTER-WORKSPACE BUTTON — plain welcome CTA.
-  // No authentication of any kind: no credentials, no biometrics, no stored
-  // session flag. The button is a single direct click into the workspace.
+  // There is no authentication anywhere in this portal: no account, no
+  // password, no sign-in step, nothing stored between visits. The button is
+  // a single direct click into the workspace, and the page behaves
+  // identically on a first visit and a return visit.
   // =========================================================================
   function wireUnlockPlate(){
     var plate = $("#unlock-plate");
@@ -1219,6 +1317,19 @@
     });
   }
 
+  // The Scope TOC is a <details open>: open (and summary-less) on desktop,
+  // collapsed behind an "On this page" summary on small screens, rather than
+  // the page's own navigation being deleted below a breakpoint.
+  function wireScopeTocCollapse(){
+    var det = $("#scope-toc-details");
+    if (!det || !window.matchMedia) return;
+    var mq = window.matchMedia("(max-width: 960px)");
+    function sync(){ det.open = !mq.matches; }
+    sync();
+    if (mq.addEventListener) mq.addEventListener("change", sync);
+    else if (mq.addListener) mq.addListener(sync);
+  }
+
   // =========================================================================
   // INIT
   // =========================================================================
@@ -1227,9 +1338,11 @@
     revealMain = makeReveal($("#main"));
     revealWelcome.observeAll($("#welcome"));
 
+    // release stamp + site footers are rendered by assets/release.js, which
+    // the figure tour loads too — one constant, one footer, both pages.
+    if (window.ArtemisStamp) window.ArtemisStamp.render();
     mountDodecaInstances();
     mountHelixInstances();
-    mountVolcanoStrip();
     populateDodecaSrList();
     buildOverviewGlance();
     buildFunnelRail();
@@ -1239,8 +1352,11 @@
     buildDatasetPills();
     wireExplorerToolbar();
     renderTable(true);
+    settleCountUps();
     wireFigureControls();
     wireScopeToc();
+    wireScopeTocCollapse();
+    buildCompartmentBars();
 
     // nav tabs
     $$(".nav-tab").forEach(function(tab){
